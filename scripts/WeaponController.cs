@@ -45,13 +45,14 @@ public partial class WeaponController : Node3D
             if (ProjectileScene != null)
             {
                 Node3D projectile = ProjectileScene.Instantiate<Node3D>();
-                GetParent().AddChild(projectile);
+                GetTree().CurrentScene.AddChild(projectile);
                 projectile.GlobalTransform = GlobalTransform;
                 
                 if (projectile is Projectile p)
                 {
                     p.Speed = Data.ProjectileSpeed;
                     p.Range = Data.Range;
+                    p.Direction = -GlobalTransform.Basis.Z.Normalized();
                 }
             }
             else

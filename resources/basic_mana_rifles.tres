@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="WeaponData" format=3 uid="uid://bb0yjw0kcxhf7"]
+
+[ext_resource type="Script" uid="uid://biftpcl7so4sv" path="res://scripts/WeaponData.cs" id="1_aubru"]
+
+[resource]
+script = ExtResource("1_aubru")
+Damage = 25.0
+ProjectileSpeed = 40.0
+FireCooldown = 0.25
+Range = 60.0
+metadata/_custom_type_script = "uid://biftpcl7so4sv"
