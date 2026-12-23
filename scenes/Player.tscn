@@ -1,12 +1,15 @@
 [gd_scene format=3 uid="uid://cbc0had13o1vn"]
 
 [ext_resource type="Script" uid="uid://tcji57frw8cg" path="res://scripts/Player.cs" id="1_p0vlq"]
+[ext_resource type="Script" uid="uid://dleg65w1m5pb8" path="res://scripts/WeaponController.cs" id="2_3li8b"]
+[ext_resource type="Resource" uid="uid://bb0yjw0kcxhf7" path="res://resources/basic_mana_rifles.tres" id="3_mdl7e"]
+[ext_resource type="PackedScene" uid="uid://l2rnd0p4cg1y" path="res://scenes/Projectile.tscn" id="4_mdl7e"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_5q5h1"]
 radius = 0.4
 height = 1.8
 
-[node name="Player" type="CharacterBody3D" unique_id=29515195]
+[node name="Player" type="CharacterBody3D" unique_id=29515195 groups=["player"]]
 script = ExtResource("1_p0vlq")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=678088142]
@@ -18,3 +21,8 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6, 0)
 
 [node name="Camera3D" type="Camera3D" parent="Head" unique_id=284889033]
 current = true
+
+[node name="WeaponController" type="Node3D" parent="Head" unique_id=1286283352]
+script = ExtResource("2_3li8b")
+Data = ExtResource("3_mdl7e")
+ProjectileScene = ExtResource("4_mdl7e")

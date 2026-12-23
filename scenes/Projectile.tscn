@@ -1,0 +1,18 @@
+[gd_scene format=3 uid="uid://l2rnd0p4cg1y"]
+
+[ext_resource type="Script" uid="uid://c75e86hpu1h4a" path="res://scripts/Projectile.cs" id="1_dprbf"]
+
+[sub_resource type="SphereMesh" id="SphereMesh_du7tx"]
+radius = 0.15
+
+[sub_resource type="SphereShape3D" id="SphereShape3D_13obt"]
+radius = 0.15
+
+[node name="Projectile" type="Node3D" unique_id=429822588]
+script = ExtResource("1_dprbf")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="." unique_id=355788489]
+mesh = SubResource("SphereMesh_du7tx")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=1423829771]
+shape = SubResource("SphereShape3D_13obt")
