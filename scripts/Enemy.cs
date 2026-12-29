@@ -38,10 +38,10 @@ public partial class Enemy : CharacterBody3D
 		if (Data == null) return;
 
 		// Apply gravity
+		Vector3 velocity = Velocity;
 		if (!IsOnFloor())
 		{
-			Vector3 gravity = (Vector3)GetGravity() * (float)delta;
-			Velocity += gravity;
+			velocity += GetGravity() * (float)delta;
 		}
 
 		// Simple AI logic
@@ -64,17 +64,31 @@ public partial class Enemy : CharacterBody3D
 		{
 			distanceToPlayer = GlobalPosition.DistanceTo(player.GlobalPosition);
 
-			if (distanceToPlayer <= Data.DetectionRange && distanceToPlayer > Data.AttackRange)
+			// AI only drives the horizontal velocity; vertical stays with gravity
+			velocity.X = 0;
+			velocity.Z = 0;
+
+			if (distanceToPlayer <= Data.DetectionRange)
 			{
-				// Move towards the player
-				Vector3 direction = (player.GlobalPosition - GlobalPosition).Normalized();
-				Velocity = direction * Data.MoveSpeed;
-			}
-			else
-			{
-				Velocity = Vector3.Zero;
+				Vector3 toPlayer = player.GlobalPosition - GlobalPosition;
+				toPlayer.Y = 0;
+				Vector3 direction = toPlayer.Normalized();
+
+				if (direction != Vector3.Zero)
+				{
+					// Face the player (-Z is forward in Godot)
+					Rotation = new Vector3(0, Mathf.Atan2(-direction.X, -direction.Z), 0);
+				}
+
+				if (distanceToPlayer > Data.AttackRange)
+				{
+					velocity.X = direction.X * Data.MoveSpeed;
+					velocity.Z = direction.Z * Data.MoveSpeed;
+				}
 			}
 		}
+
+		Velocity = velocity;
 
 		// Throttled diagnostic logs (once per second)
 		double currentTime = Time.GetTicksMsec() / 1000.0;
