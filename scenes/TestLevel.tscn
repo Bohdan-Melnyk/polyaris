@@ -3,7 +3,8 @@
 [ext_resource type="PackedScene" uid="uid://dbpj143oxee4l" path="res://scenes/Enemy.tscn" id="1_1fpmp"]
 [ext_resource type="PackedScene" uid="uid://cbc0had13o1vn" path="res://scenes/Player.tscn" id="1_dojpo"]
 [ext_resource type="Terrain3DMaterial" path="res://terrain/terrain_material.tres" id="3_tmat"]
-[ext_resource type="Terrain3DAssets" path="res://terrain/terrain_assets.tres" id="4_tass"]
+[ext_resource type="Terrain3DAssets" uid="uid://bkh7obk1sowes" path="res://terrain/terrain_assets.tres" id="4_tass"]
+[ext_resource type="PackedScene" uid="uid://bmuajfqika4n0" path="res://assets/models/monsters/monster1/monster1.gltf" id="5_8xg12"]
 
 [sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_sky"]
 sky_top_color = Color(0.3, 0.47, 0.72, 1)
@@ -22,12 +23,14 @@ tonemap_mode = 2
 
 [node name="TestLevel" type="Node3D" unique_id=702329382]
 
-[node name="Terrain3D" type="Terrain3D" parent="."]
+[node name="Terrain3D" type="Terrain3D" parent="." unique_id=1033900887]
 data_directory = "res://terrain/data"
 material = ExtResource("3_tmat")
 assets = ExtResource("4_tass")
 collision_mode = 3
+displacement_sharpness = 0.5
 top_level = true
+metadata/_edit_lock_ = true
 
 [node name="DirectionalLight3D" type="DirectionalLight3D" parent="." unique_id=1447742992]
 transform = Transform3D(0.81915206, -0.32898995, 0.46984634, 0, 0.81915206, 0.57357645, -0.57357645, -0.46984634, 0.6710101, 0, 0, 0)
@@ -44,3 +47,6 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.2, 0)
 
 [node name="Enemy" parent="." unique_id=939836320 instance=ExtResource("1_1fpmp")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.340343, 0.6, -11.570942)
+
+[node name="monster1" parent="." unique_id=2109121470 instance=ExtResource("5_8xg12")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.421094, 0.0919044, -2.1036348)

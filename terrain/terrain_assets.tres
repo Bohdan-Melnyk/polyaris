@@ -1,13 +1,13 @@
-[gd_resource type="Terrain3DAssets" format=3]
+[gd_resource type="Terrain3DAssets" format=3 uid="uid://bkh7obk1sowes"]
 
-[ext_resource type="Texture2D" path="res://assets/textures/terrain/rock_alb_ht.png" id="1_mjbmp"]
-[ext_resource type="Texture2D" path="res://assets/textures/terrain/rock_nrm_rgh.png" id="2_yf4c1"]
-[ext_resource type="Texture2D" path="res://assets/textures/terrain/grass_alb_ht.png" id="3_joagp"]
-[ext_resource type="Texture2D" path="res://assets/textures/terrain/grass_nrm_rgh.png" id="4_bx0mb"]
-[ext_resource type="Texture2D" path="res://assets/textures/terrain/dry_grass_alb_ht.png" id="5_djecn"]
-[ext_resource type="Texture2D" path="res://assets/textures/terrain/dry_grass_nrm_rgh.png" id="6_54krh"]
-[ext_resource type="Texture2D" path="res://assets/textures/terrain/dirt_alb_ht.png" id="7_nkfnt"]
-[ext_resource type="Texture2D" path="res://assets/textures/terrain/dirt_nrm_rgh.png" id="8_dra47"]
+[ext_resource type="Texture2D" uid="uid://ckdjteuoefbxu" path="res://assets/textures/terrain/rock_alb_ht.png" id="1_mjbmp"]
+[ext_resource type="Texture2D" uid="uid://lr7eeybc0r6m" path="res://assets/textures/terrain/rock_nrm_rgh.png" id="2_yf4c1"]
+[ext_resource type="Texture2D" uid="uid://c7wpln6n7ewkr" path="res://assets/textures/terrain/grass_alb_ht.png" id="3_joagp"]
+[ext_resource type="Texture2D" uid="uid://bdrdwswn37ue4" path="res://assets/textures/terrain/grass_nrm_rgh.png" id="4_bx0mb"]
+[ext_resource type="Texture2D" uid="uid://bhuaat2jn71mn" path="res://assets/textures/terrain/dry_grass_alb_ht.png" id="5_djecn"]
+[ext_resource type="Texture2D" uid="uid://1pjtv1jc3gk1" path="res://assets/textures/terrain/dry_grass_nrm_rgh.png" id="6_54krh"]
+[ext_resource type="Texture2D" uid="uid://ova4cpb755e2" path="res://assets/textures/terrain/dirt_alb_ht.png" id="7_nkfnt"]
+[ext_resource type="Texture2D" uid="uid://b72x6d5inodtn" path="res://assets/textures/terrain/dirt_nrm_rgh.png" id="8_dra47"]
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_l7rge"]
 transparency = 4
