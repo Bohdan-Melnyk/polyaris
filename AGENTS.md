@@ -1,78 +1,108 @@
-# AGENTS.md — Dark Fantasy Open-World FPS
+# AGENTS.md — Polyaris
 
-## Role and working rules
-You are a coding assistant helping a solo developer build this game.
-- Reply to the developer in Ukrainian. Write code, identifiers, file names and code comments in English.
-- The developer is a Java developer (4 years), new to Godot and C#. Briefly explain Godot-specific concepts the first time they appear.
-- Work in small steps: one task per request. Do not implement things that were not asked for.
-- Before editing, read the relevant files. Never invent file paths, node names or APIs; if unsure, say so and check.
-- Ask before: changing project structure, adding addons/dependencies, renaming or deleting files, changing a data format.
-- After each change, state in 2-4 lines what changed and how to test it in the Godot editor.
-- If something in this file is marked "undecided", do not implement it and do not invent it. Ask instead.
+> Markers: `DRAFT` = proposed, not yet confirmed by the developer. Treat as a working assumption, do not build large systems on it without asking.
+> Longer documents live in `docs/`. Read them only when the task needs them (see section 9).
 
-## Tech stack (final, do not change)
-- Engine: Godot 4 (.NET version), 3D mode.
-- Language: C#. GDScript only as a fallback if C# is impossible for a specific case.
-- OS: Windows.
-- Weapon and gameplay parameters live in Godot Resources (data), separate from code, so mechanics can change without rewriting code.
-- Assets: free packs (Kenney, Quaternius) as a base, stylized to a unified look.
+## 1. Project Overview
+- **Title:** Polyaris
+- **Genre:** Dark fantasy FPS, single-player, **open world**.
+- **Setting:** Mediterranean / Tuscan landscape (vineyards, stone walls, olive trees, cypresses, hilltop villa), early Renaissance.
+- **Mood:** Warm, sunlit pastoral daytime vs oppressive nocturnal fog and horror (Stalker-like tension).
+- **Inspirations:** Stalker (tension, anomaly zones, world rules), Arc Raiders (varied weapons with attachments, energy weapons, gear-dependent carry), Witcher 3 Toussaint (pastoral look), Arma Reforger Everon (island scale, long-term).
+- **Stack:** Godot 4.3 (.NET), C#, VS Code / Cline.
+- **Role:** Solo developer. Prioritize maintainability, performance and clean modular code over over-engineering. The developer comes from Java/web, so explain Godot-specific idioms briefly when they differ from Java habits.
 
-## Game summary
-Single-player first-person shooter in a dark fantasy setting. The player explores a dangerous open world, gathers resources, fights monsters with mana-powered engineered weapons, and survives.
-- Genre: FPS, single-player, open world (no extraction-raid structure, no "go out and return" loop).
-- Inspirations: Stalker (dangerous zone, world rules), Arc Raiders (weapons, attachments, safe pockets), The Witcher 3 (Toussaint-style island look), No Man's Sky (sense of discovery).
-- Core principle: the world follows logic and rules, like real life. The game does not break them for convenience.
+## 2. World & Lore (short)
+- **Mana** permeates the world. People restore strength from it. It is **locally depletable** and regenerates slowly.
+- **Magic is rare:** everyone breathes mana passively, but very few can direct it.
+- **Magical Engineering:** scholars build firearm-like weapons powered by mana that let ordinary people direct it. Such weapons use far less mana than free casting and can be relatively mass-produced.
+- **Era weapons** (swords, spears) are weak against monsters; this is why engineering exists.
+- **Monsters** are tied to mana (some drawn to rich zones, some repelled by depleted ones). They have behavior and weaknesses (light, mana surges, sound).
+- **Why the player fights:** monsters spread inland if not stopped; the source may be a curse that infects the land or the mana itself. `DRAFT`
+- **World rules** (the game must not break them for convenience):
+  1. Real-world logic applies where it makes sense: sound travels with delay, projectiles have finite speed.
+  2. A supersonic projectile is heard before the shot itself.
+  3. Quiet modes (low charge, suppressor) reduce detectability and effective range.
+  4. Every shot costs mana; stronger shots cost more.
+  5. Intense fighting depletes mana in the area. `DRAFT`
+- Full lore: `docs/WORLD.md`.
 
-## World and setting
-- Dark fantasy, early Renaissance: mechanisms exist, swords and castles still exist.
-- Magic exists but few can wield it. Mana is present everywhere passively; only a few can direct it.
-- Mana is used by people to restore strength. It is finite locally and regenerates slowly.
-- Normal medieval weapons (swords, spears) are weak against monsters.
-- Magical engineering: scientists made weapons that work on mana and resemble firearms. They let ordinary people use mana and consume far less mana than real spellcasting. They can be fairly mass-produced.
-- Reason to explore: monsters threaten to spread from the island to the continent; mana crystals, veins, monster parts and engineering materials are valuable. A curse that infects everything including mana is an idea, still undecided.
-- World: one large open island, Toussaint-style: picturesque, fairy-tale areas next to dead, mana-depleted zones. Zones (examples): forest, swamp, ruins, mountains. The world is hand-built (no procedural world generation). Randomness may be added on top (loot and enemy placement, events such as mana surges, wandering monsters, weather).
+## 3. Glossary (use these names in code)
+| Concept | Code name | Notes |
+| --- | --- | --- |
+| Mana | `Mana` | resource, local depletion |
+| Weapon definition | `WeaponData` | `Resource`, balance lives here |
+| Weapon attachment | `AttachmentData` | modifies weapon stats `DRAFT` |
+| Enemy definition | `EnemyData` | `Resource` |
+| Mana crystal (ammo source) | `ManaCrystal` | `DRAFT` |
+| Safe pocket | `SafePocket` | status unclear after the switch to open world, ask before building |
 
-## World rules (draft; implement a small subset well)
-1. Real physics where appropriate: sound travels with delay, projectiles have finite speed.
-2. A projectile faster than sound is heard before the shot itself.
-3. Quiet mode (lower mana charge or suppressor) makes the shot less noticeable but weaker at long range.
-4. Mana is depleted locally and regenerates slowly.
-5. Every shot has a cost: a stronger shot uses more mana.
-6. Magic is rare; mass weapons replace it but use much less mana.
-Intense fights deplete local mana and slow strength recovery there. Monsters are linked to mana: rich zones attract some, depleted zones repel some.
+## 4. Visual Direction (Style Lock)
+- **Detail level:** medium. Must have visual depth; flat, empty, detail-free scenes are unwanted.
+- **Daytime:** painterly / oil-brush look. Broad brushwork feel, cohesive muted-warm palette, clean silhouettes for dark creatures against bright hills.
+- **Night / weather:** muted dark minimalism ("shadows and fog"). Heavy atmospheric fog, reduced visibility, high contrast for magic impulses, lanterns, enemy eyes.
+- **Budget:** low-to-moderate polygon counts are intentional. Foliage and props (vineyards, trees, rocks, walls) are modular, suited for `MultiMeshInstance3D` and distance LOD (`VisibilityRange`).
 
-## Weapons and equipment
-Weapon mechanics are not final, so build them modularly. Store weapon stats as data: projectile speed, noise, mana cost, range, damage.
-- Adjustable charge (prototype): more mana = faster, more penetrating shot; less mana = quieter, weaker shot.
-- Crystal magazine (prototype): instead of ammo, a crystal holding mana; can be swapped, recharged or drained.
-- Later (not now): overheating, elements (fire, cold, shock, light), terrain dependence, mana trace that monsters react to.
-- Attachments change weapon stats (like Arc Raiders). Details undecided.
-- Armor, gear and tactical items come only after the basic gameplay works.
-- Safe pockets: items in them are kept after death. With no gear there is one safe pocket; gear gives more.
+## 5. Architecture & Coding Rules (Godot 4.3 C#)
+- **Data-driven:** configurable entities are Godot `Resource` classes (`WeaponData`, `EnemyData`, ...). No balance numbers hardcoded in controllers.
+- **Node lookup:** use groups (`"player"`, `"enemy"`) via `GetTree().GetFirstNodeInGroup(...)`, not relative paths.
+- **Decoupling:** enemy AI, projectiles and world systems must work inside streamed/chunked regions. Use signals or events, not hard references across systems.
+- **Scale:** use distance-based activation/throttling for anything that exists in large numbers. Clean up with `QueueFree()`.
+- **Code style:** minimal, readable C# in Godot 4 conventions. No unnecessary abstractions or singletons. External dependencies and addons only after asking.
+- **Logging:** warnings and errors only where useful; no per-frame spam in `_Process` / `_PhysicsProcess`.
+- **Performance:** no LINQ and no allocations in hot paths (`_Process`, `_PhysicsProcess`, per-bullet or per-enemy updates). Cache `StringName` for input actions and group names.
 
-## Monsters
-- Each monster has its own behavior logic and a weakness (examples: fear light, react to mana surges, sensitive to sound).
-- Prototype: ONE enemy type with simple behavior (search, chase, attack).
+### Godot 4.3 C# pitfalls
+- Scripts are `public partial class X : Node...`; the class name must match the file name.
+- `[Export]` on public properties; custom resources need `[GlobalClass]`.
+- Signals: `[Signal] public delegate void HitEventHandler(...)`, emit with `EmitSignal(SignalName.Hit, ...)`.
+- Prefer `GetNode<T>()` / `GetNodeOrNull<T>()`; do not use GDScript-only or Godot 3 API. If unsure an API exists in 4.3, say so instead of guessing.
+- Inside physics callbacks (`BodyEntered`, `AreaEntered`) change collision/monitoring state with `SetDeferred(...)` or `CallDeferred(...)`, not directly.
+- Physics logic in `_PhysicsProcess`, use `delta`; do not move bodies from `_Process`.
 
-## Gameplay loop (open world)
-The player moves freely in the open world: explore, find resources and points of interest, fight monsters, craft and improve weapons, continue exploring. No mandatory return to a hub and no timed raids.
-- Crafting/upgrade place: start with a simple menu, later a workshop location. Details undecided.
-- Death and loss rules in the open world: undecided. Do not implement.
+### Collision layers `DRAFT` (verify against `project.godot` before using)
+| Layer | Name |
+| --- | --- |
+| 1 | World |
+| 2 | Player |
+| 3 | Enemy |
+| 4 | PlayerProjectile |
+| 5 | EnemyProjectile |
+| 6 | Interactable |
+| 7 | Zone / Trigger |
 
-## Visual style
-Stylized medium-detail graphics (not simple low-poly), with strong lighting and fog for atmosphere and depth. Scenes must not look flat or empty. Contrast between picturesque areas and dead, depleted zones.
+Prefer a static `Layers` class with named constants over magic numbers.
 
-## Prototype scope (build in this order)
-1. Player controller: first-person movement and camera.
-2. One weapon with data-driven stats (Resource) and a basic mana-based shot.
-3. One enemy type (search, chase, attack).
-4. One small zone with several points of interest, free exploration.
-5. Pick 5-7 world rules and implement them well.
-Do not start later-stage features until the current step works.
+## 6. Open World Rules `DRAFT`
+- **Streaming:** world is split into chunk scenes loaded/unloaded by distance. Chunk size and load radius: to be decided with the developer.
+- **Start small:** first playable area about 1x1 km on a hand-checked terrain. Do not design for the full island yet, but do not block it either (no global state tied to a single scene).
+- **Terrain:** approach undecided (Godot heightmap / procedural with hand fixes / addon such as Terrain3D). Ask before adding an addon.
+- **Large-scale precision:** if the world grows beyond a few km, double-precision engine build may be needed. Do not solve now, but keep world positions in one place.
+- **Navigation:** navmesh baked per chunk.
+- **Time of day and weather:** one controller drives `WorldEnvironment`, sun and fog; other systems read from it.
+- **Core loop:** exploration, combat, loot, crafting at engineering benches. The previous extraction/raid structure (death loses everything except safe pockets) is **not confirmed** for the open world. Ask before building death, save or inventory-loss logic.
 
-## Code conventions
-- C# with PascalCase for classes and methods, camelCase for locals, `_camelCase` for private fields.
-- One class per file; file name equals class name.
-- Use Godot `[Export]` fields and custom `Resource` classes for tunable data.
-- Prefer composition and signals over deep inheritance.
-- Keep scripts short and commented where Godot-specific behavior is not obvious.
+## 7. Working Agreement with the AI Agent
+- **Plan first** for any task touching more than ~3 files, adding a new system, or changing an existing public API: reply with a short plan and wait for approval.
+- Small, local fixes: just do them.
+- If requirements are ambiguous or conflict with this file, ask one concrete question instead of guessing.
+- Prefer examples already in the repo (e.g. `WeaponData` + `WeaponController`) over inventing new patterns.
+- After two failed attempts to fix the same error, stop and report what you tried.
+
+### Guardrails
+- **Do not** modify `.tscn`, `.tres`, `.csproj` or `project.godot` unless the prompt explicitly asks. If a change there is needed, describe the exact manual editor step.
+- **Do not** run `git commit` or `git push`. Version control is manual.
+- **Do not** refactor unrelated files or rename existing classes/exports without asking.
+- Keep context narrow: read only files needed for the task.
+
+## 8. Verification & Output Format
+- After C# edits run `dotnet build` and confirm zero errors and no new warnings.
+- Reply in **Ukrainian**. Code, identifiers and comments in English.
+- Final summary: 3 to 5 lines (what changed, build status, required manual editor step).
+
+## 9. Docs Index (read on demand)
+- `docs/STATUS.md` : current progress, active problem, next steps (update this, not AGENTS.md).
+- `docs/WORLD.md` : lore, factions, monsters, mana rules. `DRAFT`
+- `docs/DESIGN.md` : weapons, attachments, enemies, progression. `DRAFT`
+- `docs/ARCHITECTURE.md` : folder map, key classes (one line each), collision layers, chunking plan. `DRAFT`
+- `docs/DECISIONS.md` : short log of decisions and the reason for each. `DRAFT`

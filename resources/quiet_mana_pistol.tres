@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="WeaponData" format=3 uid="uid://brjihenwpfn0"]
+
+[ext_resource type="Script" uid="uid://biftpcl7so4sv" path="res://scripts/WeaponData.cs" id="1_yynof"]
+
+[resource]
+script = ExtResource("1_yynof")
+Damage = 15.0
+ProjectileSpeed = 60.0
+ManaCost = 5.0
+FireCooldown = 0.3
+Range = 30.0
+NoiseRadius = 8.0
+metadata/_custom_type_script = "uid://biftpcl7so4sv"

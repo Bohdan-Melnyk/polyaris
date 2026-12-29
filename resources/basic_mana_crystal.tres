@@ -1,0 +1,7 @@
+[gd_resource type="Resource" script_class="ManaCrystalData" format=3 uid="uid://s7sejdxhxr1u"]
+
+[ext_resource type="Script" uid="uid://cqcnh2a2mkp7m" path="res://scripts/ManaCrystalData.cs" id="1_bxken"]
+
+[resource]
+script = ExtResource("1_bxken")
+metadata/_custom_type_script = "uid://cqcnh2a2mkp7m"
