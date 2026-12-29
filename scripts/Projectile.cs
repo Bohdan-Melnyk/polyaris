@@ -1,45 +1,69 @@
 using Godot;
 using System;
 
-public partial class Projectile : Node3D
+public partial class Projectile : Area3D
 {
     [Export] public float Speed = 20.0f;
     [Export] public float Range = 50.0f;
     [Export] public float Damage = 25.0f;
 
     private float _distanceTraveled = 0.0f;
+    private ShapeCast3D _sweep;
+
     public Vector3 Direction;
+
+    // The body that fired this projectile; it must not be hit by its own shot.
+    // Set it before AddChild(), because _Ready() reads it.
+    public Node3D Shooter;
 
     public override void _Ready()
     {
-        // Direction will be set by the WeaponController
+        // Hits are found by the sweep below, so the area's own overlap checks are not needed.
+        Monitoring = false;
+
+        // ShapeCast3D checks the whole path of a shape, not only its end point.
+        // Without it a fast projectile jumps over thin or small bodies between two physics ticks.
+        _sweep = new ShapeCast3D
+        {
+            Shape = GetNode<CollisionShape3D>("CollisionShape3D").Shape,
+            CollisionMask = CollisionMask,
+            Enabled = false // Updated manually in _PhysicsProcess.
+        };
+
+        // The projectile spawns inside the shooter's collision shape.
+        if (Shooter is CollisionObject3D shooterBody)
+        {
+            _sweep.AddException(shooterBody);
+        }
+
+        AddChild(_sweep);
     }
 
     public override void _PhysicsProcess(double delta)
     {
-        // Move along the explicitly passed direction
-        GlobalPosition += Direction * Speed * (float)delta;
+        float step = Mathf.Min(Speed * (float)delta, Range - _distanceTraveled);
+        Vector3 nextPosition = GlobalPosition + Direction * step;
 
-        _distanceTraveled += Speed * (float)delta;
+        // TargetPosition is in the local space of the ShapeCast3D node.
+        _sweep.TargetPosition = _sweep.ToLocal(nextPosition);
+        _sweep.ForceShapecastUpdate();
+
+        if (_sweep.IsColliding())
+        {
+            if (_sweep.GetCollider(0) is Enemy enemy)
+            {
+                enemy.TakeDamage(Damage);
+            }
+            QueueFree();
+            return;
+        }
+
+        GlobalPosition = nextPosition;
+        _distanceTraveled += step;
 
         if (_distanceTraveled >= Range)
         {
             QueueFree();
         }
     }
-
-    private void OnBodyEntered(Node3D body)
-    {
-        if (body is Enemy enemy)
-        {
-            enemy.TakeDamage(Damage);
-        }
-        QueueFree();
-    }
-
-    // Since this is a Node3D, we need a way to detect collisions.
-    // In Godot 4, common practice is using an Area3D with a collision shape.
-    // If Projectile is a Node3D, we might need to check how it's intended to work.
-    // Usually, a Projectile would be an Area3D.
-    // However, the instruction says "On collision with a body, if body is Enemy enemy".
 }

@@ -2,12 +2,18 @@
 
 [ext_resource type="Script" uid="uid://tcji57frw8cg" path="res://scripts/Player.cs" id="1_p0vlq"]
 [ext_resource type="Script" uid="uid://dleg65w1m5pb8" path="res://scripts/WeaponController.cs" id="2_3li8b"]
-[ext_resource type="Resource" uid="uid://bb0yjw0kcxhf7" path="res://resources/basic_mana_rifles.tres" id="3_mdl7e"]
+[ext_resource type="Resource" uid="uid://dr08my63ji34v" path="res://resources/heavy_mana_rifle.tres" id="3_mdl7e"]
 [ext_resource type="PackedScene" uid="uid://l2rnd0p4cg1y" path="res://scenes/Projectile.tscn" id="4_mdl7e"]
+[ext_resource type="Script" uid="uid://cqcnh2a2mkp7m" path="res://scripts/ManaCrystalData.cs" id="5_qu4a1"]
+[ext_resource type="Script" uid="uid://2a0fwbcgks4" path="res://scripts/WeaponHud.cs" id="6_70d11"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_5q5h1"]
 radius = 0.4
 height = 1.8
+
+[sub_resource type="Resource" id="Resource_0p6ke"]
+script = ExtResource("5_qu4a1")
+metadata/_custom_type_script = "uid://cqcnh2a2mkp7m"
 
 [node name="Player" type="CharacterBody3D" unique_id=29515195 groups=["player"]]
 script = ExtResource("1_p0vlq")
@@ -26,3 +32,7 @@ current = true
 script = ExtResource("2_3li8b")
 Data = ExtResource("3_mdl7e")
 ProjectileScene = ExtResource("4_mdl7e")
+CrystalData = SubResource("Resource_0p6ke")
+
+[node name="CanvasLayer" type="CanvasLayer" parent="." unique_id=435340281]
+script = ExtResource("6_70d11")

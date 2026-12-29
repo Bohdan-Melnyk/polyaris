@@ -1,0 +1,24 @@
+# Службові файли Godot та C#
+.godot/
+.mono/
+bin/
+obj/
+*.csproj.user
+
+# Важкі текстові сцени, ресурси та асети
+*.tscn
+*.tres
+*.import
+*.uid
+
+# 3D-моделі, текстури та файли Blender
+*.blend
+*.blend1
+*.glb
+*.gltf
+*.fbx
+*.obj
+*.png
+*.jpg
+*.wav
+*.ogg
