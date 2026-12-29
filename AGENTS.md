@@ -9,7 +9,7 @@
 - **Setting:** Mediterranean / Tuscan landscape (vineyards, stone walls, olive trees, cypresses, hilltop villa), early Renaissance.
 - **Mood:** Warm, sunlit pastoral daytime vs oppressive nocturnal fog and horror (Stalker-like tension).
 - **Inspirations:** Stalker (tension, anomaly zones, world rules), Arc Raiders (varied weapons with attachments, energy weapons, gear-dependent carry), Witcher 3 Toussaint (pastoral look), Arma Reforger Everon (island scale, long-term).
-- **Stack:** Godot 4.3 (.NET), C#, VS Code / Cline.
+- **Stack:** Godot 4.8 (.NET), C#, VS Code / Cline.
 - **Role:** Solo developer. Prioritize maintainability, performance and clean modular code over over-engineering. The developer comes from Java/web, so explain Godot-specific idioms briefly when they differ from Java habits.
 
 ## 2. World & Lore (short)
@@ -43,7 +43,7 @@
 - **Night / weather:** muted dark minimalism ("shadows and fog"). Heavy atmospheric fog, reduced visibility, high contrast for magic impulses, lanterns, enemy eyes.
 - **Budget:** low-to-moderate polygon counts are intentional. Foliage and props (vineyards, trees, rocks, walls) are modular, suited for `MultiMeshInstance3D` and distance LOD (`VisibilityRange`).
 
-## 5. Architecture & Coding Rules (Godot 4.3 C#)
+## 5. Architecture & Coding Rules (Godot 4.8 C#)
 - **Data-driven:** configurable entities are Godot `Resource` classes (`WeaponData`, `EnemyData`, ...). No balance numbers hardcoded in controllers.
 - **Node lookup:** use groups (`"player"`, `"enemy"`) via `GetTree().GetFirstNodeInGroup(...)`, not relative paths.
 - **Decoupling:** enemy AI, projectiles and world systems must work inside streamed/chunked regions. Use signals or events, not hard references across systems.
@@ -52,11 +52,11 @@
 - **Logging:** warnings and errors only where useful; no per-frame spam in `_Process` / `_PhysicsProcess`.
 - **Performance:** no LINQ and no allocations in hot paths (`_Process`, `_PhysicsProcess`, per-bullet or per-enemy updates). Cache `StringName` for input actions and group names.
 
-### Godot 4.3 C# pitfalls
+### Godot 4.8 C# pitfalls
 - Scripts are `public partial class X : Node...`; the class name must match the file name.
 - `[Export]` on public properties; custom resources need `[GlobalClass]`.
 - Signals: `[Signal] public delegate void HitEventHandler(...)`, emit with `EmitSignal(SignalName.Hit, ...)`.
-- Prefer `GetNode<T>()` / `GetNodeOrNull<T>()`; do not use GDScript-only or Godot 3 API. If unsure an API exists in 4.3, say so instead of guessing.
+- Prefer `GetNode<T>()` / `GetNodeOrNull<T>()`; do not use GDScript-only or Godot 3 API. If unsure an API exists in 4.8, say so instead of guessing.
 - Inside physics callbacks (`BodyEntered`, `AreaEntered`) change collision/monitoring state with `SetDeferred(...)` or `CallDeferred(...)`, not directly.
 - Physics logic in `_PhysicsProcess`, use `delta`; do not move bodies from `_Process`.
 
@@ -76,7 +76,7 @@ Prefer a static `Layers` class with named constants over magic numbers.
 ## 6. Open World Rules `DRAFT`
 - **Streaming:** world is split into chunk scenes loaded/unloaded by distance. Chunk size and load radius: to be decided with the developer.
 - **Start small:** first playable area about 1x1 km on a hand-checked terrain. Do not design for the full island yet, but do not block it either (no global state tied to a single scene).
-- **Terrain:** approach undecided (Godot heightmap / procedural with hand fixes / addon such as Terrain3D). Ask before adding an addon.
+- **Terrain:** Terrain3D 1.1.0 addon (C# wrappers in `addons/terrain_3d/csharp/`). Editing guide: `docs/TERRAIN.md`.
 - **Large-scale precision:** if the world grows beyond a few km, double-precision engine build may be needed. Do not solve now, but keep world positions in one place.
 - **Navigation:** navmesh baked per chunk.
 - **Time of day and weather:** one controller drives `WorldEnvironment`, sun and fog; other systems read from it.
@@ -101,7 +101,8 @@ Prefer a static `Layers` class with named constants over magic numbers.
 - Final summary: 3 to 5 lines (what changed, build status, required manual editor step).
 
 ## 9. Docs Index (read on demand)
-- `docs/STATUS.md` : current progress, active problem, next steps (update this, not AGENTS.md).
+- `SHORT_TERM.md` : where work stopped and the next step. Read it first; after each step rewrite it briefly (update this, not AGENTS.md).
+- `GENERAL_PLAN.md` : overall plan and task statuses. Take next steps from here instead of scanning the project; update a status when it changes.
 - `docs/WORLD.md` : lore, factions, monsters, mana rules. `DRAFT`
 - `docs/DESIGN.md` : weapons, attachments, enemies, progression. `DRAFT`
 - `docs/ARCHITECTURE.md` : folder map, key classes (one line each), collision layers, chunking plan. `DRAFT`

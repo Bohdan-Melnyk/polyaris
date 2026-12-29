@@ -2,9 +2,8 @@
 
 [ext_resource type="PackedScene" uid="uid://dbpj143oxee4l" path="res://scenes/Enemy.tscn" id="1_1fpmp"]
 [ext_resource type="PackedScene" uid="uid://cbc0had13o1vn" path="res://scenes/Player.tscn" id="1_dojpo"]
-[ext_resource type="Terrain3DMaterial" path="res://terrain/terrain_material.tres" id="3_tmat"]
+[ext_resource type="Terrain3DMaterial" uid="uid://d1h61s1gcxm2o" path="res://terrain/terrain_material.tres" id="3_tmat"]
 [ext_resource type="Terrain3DAssets" uid="uid://bkh7obk1sowes" path="res://terrain/terrain_assets.tres" id="4_tass"]
-[ext_resource type="PackedScene" uid="uid://bmuajfqika4n0" path="res://assets/models/monsters/monster1/monster1.gltf" id="5_8xg12"]
 
 [sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_sky"]
 sky_top_color = Color(0.3, 0.47, 0.72, 1)
@@ -46,7 +45,4 @@ environment = SubResource("Environment_d0gs8")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.2, 0)
 
 [node name="Enemy" parent="." unique_id=939836320 instance=ExtResource("1_1fpmp")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.340343, 0.6, -11.570942)
-
-[node name="monster1" parent="." unique_id=2109121470 instance=ExtResource("5_8xg12")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.421094, 0.0919044, -2.1036348)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.421094, 0.1, -22.427204)

@@ -100,8 +100,6 @@ public partial class WeaponController : Node3D
 		{
 			_lastShotTime = currentTime;
 
-			GD.Print($"Shot fired! Remaining Mana: {_crystal.CurrentMana}");
-
 			if (ProjectileScene != null)
 			{
 				Node3D projectile = ProjectileScene.Instantiate<Node3D>();
@@ -121,15 +119,11 @@ public partial class WeaponController : Node3D
 			}
 			else
 			{
-				GD.Print("ProjectileScene is null, skipping spawn.");
+				GD.PushWarning("ProjectileScene is null, skipping spawn.");
 			}
 
 			EmitSignal(SignalName.ShotFired, GlobalPosition, Data.NoiseRadius);
 			EmitSignal(SignalName.StateChanged);
-		}
-		else
-		{
-			GD.Print($"Cannot shoot: Cooldown or Mana ({_crystal.CurrentMana}/{Data.ManaCost})");
 		}
 	}
 
@@ -149,15 +143,10 @@ public partial class WeaponController : Node3D
 			}
 		}
 
-		if (best < 0)
-		{
-			GD.Print("Reload: no spare crystal with more mana.");
-			return;
-		}
+		if (best < 0) return;
 
 		_reloadIndex = best;
 		_reloadTimeLeft = Data.ReloadTime;
-		GD.Print("Reloading...");
 		EmitSignal(SignalName.StateChanged);
 
 		if (_reloadTimeLeft <= 0)
@@ -170,7 +159,6 @@ public partial class WeaponController : Node3D
 	{
 		// The removed crystal keeps its charge and goes back to the spares.
 		(_crystal, _spares[_reloadIndex]) = (_spares[_reloadIndex], _crystal);
-		GD.Print($"Reloaded. Crystal mana: {_crystal.CurrentMana}");
 		// The timer can end slightly below zero; IsReloading must already be false for listeners.
 		_reloadTimeLeft = 0;
 		EmitSignal(SignalName.StateChanged);

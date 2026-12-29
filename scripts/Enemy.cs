@@ -5,8 +5,17 @@ public partial class Enemy : CharacterBody3D
 {
 	[Export] public EnemyData Data;
 	private float _currentHealth;
-	private double _lastLogTime = 0;
+	private Node3D _player;
 
+	private static readonly StringName PlayerGroup = "player";
+	private static readonly StringName IdleAnimation = "idle";
+	private static readonly StringName WalkAnimation = "walk";
+	private static readonly StringName AttackAnimation = "attack";
+	private const float AnimationBlendTime = 0.2f;
+	private const float GroundProbeHeight = 50.0f;
+
+	private AnimationPlayer _animation;
+	private bool _placedOnGround;
 
 	public override void _Ready()
 	{
@@ -19,14 +28,10 @@ public partial class Enemy : CharacterBody3D
 			GD.Print($"Enemy: Data loaded: {Data.EnemyName}");
 		}
 
-		var players = GetTree().GetNodesInGroup("player");
-		if (players.Count > 0)
+		_animation = GetNodeOrNull<AnimationPlayer>("Model/AnimationPlayer");
+		if (_animation == null)
 		{
-			GD.Print("Enemy: Player found in _Ready!");
-		}
-		else
-		{
-			GD.PushWarning("Enemy: Player NOT found in _Ready!");
+			GD.PushWarning("Enemy: Model/AnimationPlayer not found, the enemy will not animate");
 		}
 
 		// Initialize health with a safe fallback if Data is null
@@ -37,6 +42,12 @@ public partial class Enemy : CharacterBody3D
 	{
 		if (Data == null) return;
 
+		// Done on the first physics tick, when the terrain collision already exists.
+		if (!_placedOnGround)
+		{
+			PlaceOnGround();
+		}
+
 		// Apply gravity
 		Vector3 velocity = Velocity;
 		if (!IsOnFloor())
@@ -45,20 +56,8 @@ public partial class Enemy : CharacterBody3D
 		}
 
 		// Simple AI logic
-		Node3D player = null;
+		Node3D player = GetPlayer();
 		float distanceToPlayer = 0;
-		
-		// Try to find player in "player" group first
-		var players = GetTree().GetNodesInGroup("player");
-		if (players.Count > 0)
-		{
-			player = players[0] as Node3D;
-		}
-		else
-		{
-			// Fallback to manual node name
-			player = GetNodeOrNull("Player") as Node3D;
-		}
 
 		if (player != null)
 		{
@@ -90,22 +89,67 @@ public partial class Enemy : CharacterBody3D
 
 		Velocity = velocity;
 
-		// Throttled diagnostic logs (once per second)
-		double currentTime = Time.GetTicksMsec() / 1000.0;
-		if (currentTime > _lastLogTime + 1.0)
+		MoveAndSlide();
+
+		bool inAttackRange = player != null && distanceToPlayer <= Data.AttackRange;
+		UpdateAnimation(inAttackRange);
+	}
+
+	// The group lookup runs only until a player is found, and again if that node is freed.
+	private Node3D GetPlayer()
+	{
+		if (!IsInstanceValid(_player))
 		{
-			_lastLogTime = currentTime;
-			if (player == null)
-			{
-				GD.PushWarning("Enemy: Player node not found during physics process");
-			}
-			else
-			{
-				GD.Print($"Enemy: Distance={distanceToPlayer:F2}, Detection={Data.DetectionRange}, Attack={Data.AttackRange}, Velocity={Velocity}");
-			}
+			_player = GetTree().GetFirstNodeInGroup(PlayerGroup) as Node3D;
 		}
 
-		MoveAndSlide();
+		return _player;
+	}
+
+	// Moves the feet onto the surface below, so a spawn point above or under the terrain still works.
+	private void PlaceOnGround()
+	{
+		_placedOnGround = true;
+
+		Vector3 offset = Vector3.Up * GroundProbeHeight;
+		var query = PhysicsRayQueryParameters3D.Create(GlobalPosition + offset, GlobalPosition - offset, CollisionMask);
+		query.Exclude = new Godot.Collections.Array<Rid> { GetRid() };
+
+		var hit = GetWorld3D().DirectSpaceState.IntersectRay(query);
+		if (hit.Count > 0)
+		{
+			GlobalPosition = hit["position"].AsVector3();
+		}
+	}
+
+	private void UpdateAnimation(bool inAttackRange)
+	{
+		if (_animation == null) return;
+
+		// Let a started attack finish.
+		if (_animation.CurrentAnimation == AttackAnimation && _animation.IsPlaying() && inAttackRange) return;
+
+		StringName next = IdleAnimation;
+		float speedScale = 1.0f;
+		float groundSpeed = new Vector2(Velocity.X, Velocity.Z).Length();
+
+		if (inAttackRange)
+		{
+			next = AttackAnimation;
+		}
+		else if (groundSpeed > 0.1f)
+		{
+			next = WalkAnimation;
+			speedScale = groundSpeed / Data.WalkAnimationSpeed;
+		}
+
+		_animation.SpeedScale = speedScale;
+
+		// The attack clip does not loop, so it is restarted once it ends.
+		if (_animation.CurrentAnimation != next || !_animation.IsPlaying())
+		{
+			_animation.Play(next, AnimationBlendTime);
+		}
 	}
 
 	public void TakeDamage(float amount)
