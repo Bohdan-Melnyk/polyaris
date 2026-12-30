@@ -37,6 +37,7 @@ UP = Vector((0, 0, 1))
 WALL_LENGTH = 2.0
 WALL_DEPTH = 0.6
 FOUNDATION = 0.6             # below the ground, so there is no gap on a slope
+CORE_INSET = 0.005           # the dark cores of two modules almost touch, so a seam does not let light through
 COURSES = (0.46, 0.40, 0.44, 0.38, 0.46, 0.42, 0.44)
 
 rng = random.Random(1507)
@@ -114,6 +115,22 @@ def stone(b, outline, z0, z1, cell, hidden=(), top=False, moss=False, bevel=0.02
                worn, center, course)
     if top:
         b.face(rim, (tint * 0.8,) * count, MOSS if moss else cell, center, (1, 0.3, 0))
+
+
+def split_row(left, right, count):
+    """Joint positions along one face, uneven like hand-laid stones."""
+    step = (right - left) / count
+    inner = [left + step * i + rng.uniform(-0.22, 0.22) * step for i in range(1, count)]
+    return [left] + inner + [right]
+
+
+def hanging_moss(b, side, x, z, width, length):
+    """A ragged patch that hangs over the stones."""
+    y = side * (WALL_DEPTH / 2 + 0.05)
+    points = [(-0.5, 0.0), (0.5, 0.0), (0.46, -0.32), (0.30, -0.72), (0.20, -0.38), (0.02, -1.0), (-0.14, -0.45),
+              (-0.32, -0.66), (-0.45, -0.25)]
+    b.face([(x + px * width, y, z + pz * length) for px, pz in points], [0.95 + 0.5 * pz for _, pz in points],
+           MOSS, (x, 0, z - length / 3), (0, 0, 1))
 
 
 def dark_core(b, w, d, low, high):

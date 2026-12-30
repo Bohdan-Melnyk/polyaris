@@ -20,4 +20,14 @@ public partial class EnemyData : Resource
     [Export] public float AttackHitTime = 0.6f;
     // Pause in seconds after the clip ends.
     [Export] public float AttackCooldown = 0.8f;
+    // Body height while squatting under a low ceiling. 0 = this enemy cannot crouch.
+    [Export] public float CrouchHeight = 2.3f;
+    // Movement speed while crouched; it is also the speed the crouch clip was authored for.
+    [Export] public float CrouchSpeed = 1.2f;
+    // How far ahead the ceiling is checked. The head must be down before it gets there.
+    [Export] public float CrouchLookAhead = 1.5f;
+    // Free full-height space needed in front for the normal attack; closer to a low ceiling only the low one is used.
+    [Export] public float AttackHeadroom = 1.0f;
+    // Same as AttackHitTime, for the low attack clip. Damage, range and cooldown are shared with the normal attack.
+    [Export] public float CrouchAttackHitTime = 0.57f;
 }
