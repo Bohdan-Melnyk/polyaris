@@ -3,16 +3,26 @@ using System;
 
 public partial class Player : CharacterBody3D
 {
+	// Emitted after every hit, so the HUD does not have to poll the value.
+	[Signal] public delegate void HealthChangedEventHandler(float current, float max);
+	[Signal] public delegate void DiedEventHandler();
+
+	[Export] public float MaxHealth = 100.0f;
 	[Export] public float WalkSpeed = 5.0f;
 	[Export] public float SprintSpeed = 8.0f;
 	[Export] public float JumpVelocity = 4.5f;
 	[Export] public float MouseSensitivity = 0.002f;
+	// Seconds between death and the level restart.
+	[Export] public float RestartDelay = 1.5f;
 
 	private static readonly StringName MoveLeftAction = "move_left";
 	private static readonly StringName MoveRightAction = "move_right";
 	private static readonly StringName MoveForwardAction = "move_forward";
 	private static readonly StringName MoveBackAction = "move_back";
 	private static readonly StringName JumpAction = "jump";
+
+	public float CurrentHealth { get; private set; }
+	public bool IsDead { get; private set; }
 
 	private Node3D _head;
 	private float _gravity = ProjectSettings.GetSetting("physics/3d/default_gravity").AsSingle();
@@ -22,7 +32,8 @@ public partial class Player : CharacterBody3D
 	{
 		// Get the Head node which will handle the vertical rotation of the camera.
 		_head = GetNode<Node3D>("Head");
-		
+		CurrentHealth = MaxHealth;
+
 		EnsureKeyAction(MoveLeftAction, Key.A);
 		EnsureKeyAction(MoveRightAction, Key.D);
 		EnsureKeyAction(MoveForwardAction, Key.W);
@@ -77,6 +88,38 @@ public partial class Player : CharacterBody3D
 
 		Velocity = velocity;
 		MoveAndSlide();
+	}
+
+	public void TakeDamage(float amount)
+	{
+		if (IsDead) return;
+
+		CurrentHealth = Mathf.Max(CurrentHealth - amount, 0);
+		GD.Print($"Player took damage. Remaining HP: {CurrentHealth}");
+		EmitSignal(SignalName.HealthChanged, CurrentHealth, MaxHealth);
+
+		if (CurrentHealth <= 0)
+		{
+			Die();
+		}
+	}
+
+	private void Die()
+	{
+		IsDead = true;
+		EmitSignal(SignalName.Died);
+
+		// Stops movement, look and the weapon, because child nodes inherit the process mode.
+		// KeepActive leaves the body in the physics world, otherwise Godot would remove it.
+		DisableMode = DisableModeEnum.KeepActive;
+		ProcessMode = ProcessModeEnum.Disabled;
+
+		GetTree().CreateTimer(RestartDelay).Timeout += RestartLevel;
+	}
+
+	private void RestartLevel()
+	{
+		GetTree().ReloadCurrentScene();
 	}
 
 	// Registers the action at runtime unless it is already defined in the Input Map.

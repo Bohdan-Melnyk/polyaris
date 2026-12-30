@@ -5,7 +5,7 @@ public partial class Enemy : CharacterBody3D
 {
 	[Export] public EnemyData Data;
 	private float _currentHealth;
-	private Node3D _player;
+	private Player _player;
 
 	private static readonly StringName PlayerGroup = "player";
 	private static readonly StringName IdleAnimation = "idle";
@@ -16,6 +16,12 @@ public partial class Enemy : CharacterBody3D
 
 	private AnimationPlayer _animation;
 	private bool _placedOnGround;
+
+	private bool _isAttacking;
+	private bool _hitChecked;
+	private float _attackTime;
+	private float _attackDuration;
+	private float _cooldownLeft;
 
 	public override void _Ready()
 	{
@@ -32,6 +38,16 @@ public partial class Enemy : CharacterBody3D
 		if (_animation == null)
 		{
 			GD.PushWarning("Enemy: Model/AnimationPlayer not found, the enemy will not animate");
+		}
+
+		if (Data != null)
+		{
+			// The attack lasts as long as its clip, but never ends before the hit.
+			_attackDuration = Data.AttackHitTime;
+			if (_animation != null && _animation.HasAnimation(AttackAnimation))
+			{
+				_attackDuration = Mathf.Max(_attackDuration, (float)_animation.GetAnimation(AttackAnimation).Length);
+			}
 		}
 
 		// Initialize health with a safe fallback if Data is null
@@ -55,35 +71,24 @@ public partial class Enemy : CharacterBody3D
 			velocity += GetGravity() * (float)delta;
 		}
 
-		// Simple AI logic
-		Node3D player = GetPlayer();
-		float distanceToPlayer = 0;
+		// AI only drives the horizontal velocity; vertical stays with gravity
+		velocity.X = 0;
+		velocity.Z = 0;
 
-		if (player != null)
+		Player player = GetPlayer();
+		if (_isAttacking)
 		{
-			distanceToPlayer = GlobalPosition.DistanceTo(player.GlobalPosition);
+			UpdateAttack((float)delta, player);
+		}
+		else
+		{
+			_cooldownLeft = Mathf.Max(_cooldownLeft - (float)delta, 0);
 
-			// AI only drives the horizontal velocity; vertical stays with gravity
-			velocity.X = 0;
-			velocity.Z = 0;
-
-			if (distanceToPlayer <= Data.DetectionRange)
+			if (player != null && !player.IsDead)
 			{
-				Vector3 toPlayer = player.GlobalPosition - GlobalPosition;
-				toPlayer.Y = 0;
-				Vector3 direction = toPlayer.Normalized();
-
-				if (direction != Vector3.Zero)
-				{
-					// Face the player (-Z is forward in Godot)
-					Rotation = new Vector3(0, Mathf.Atan2(-direction.X, -direction.Z), 0);
-				}
-
-				if (distanceToPlayer > Data.AttackRange)
-				{
-					velocity.X = direction.X * Data.MoveSpeed;
-					velocity.Z = direction.Z * Data.MoveSpeed;
-				}
+				Vector3 direction = ChasePlayer(player);
+				velocity.X = direction.X * Data.MoveSpeed;
+				velocity.Z = direction.Z * Data.MoveSpeed;
 			}
 		}
 
@@ -91,16 +96,83 @@ public partial class Enemy : CharacterBody3D
 
 		MoveAndSlide();
 
-		bool inAttackRange = player != null && distanceToPlayer <= Data.AttackRange;
-		UpdateAnimation(inAttackRange);
+		UpdateAnimation();
+	}
+
+	// Turns to the player, starts an attack when close enough and returns the direction to walk in.
+	private Vector3 ChasePlayer(Player player)
+	{
+		float distance = GlobalPosition.DistanceTo(player.GlobalPosition);
+		if (distance > Data.DetectionRange) return Vector3.Zero;
+
+		Vector3 toPlayer = player.GlobalPosition - GlobalPosition;
+		toPlayer.Y = 0;
+		Vector3 direction = toPlayer.Normalized();
+
+		if (direction != Vector3.Zero)
+		{
+			// Face the player (-Z is forward in Godot)
+			Rotation = new Vector3(0, Mathf.Atan2(-direction.X, -direction.Z), 0);
+		}
+
+		if (_cooldownLeft > 0) return Vector3.Zero;
+		if (distance > Data.AttackRange) return direction;
+
+		StartAttack();
+		return Vector3.Zero;
+	}
+
+	private void StartAttack()
+	{
+		_isAttacking = true;
+		_hitChecked = false;
+		_attackTime = 0;
+
+		if (_animation != null)
+		{
+			_animation.SpeedScale = 1.0f;
+			_animation.Play(AttackAnimation, AnimationBlendTime);
+			_animation.Seek(0);
+		}
+	}
+
+	// The facing stays locked during the whole attack, so the player can sidestep the blow.
+	private void UpdateAttack(float delta, Player player)
+	{
+		_attackTime += delta;
+
+		if (!_hitChecked && _attackTime >= Data.AttackHitTime)
+		{
+			_hitChecked = true;
+			if (player != null && IsInReach(player))
+			{
+				player.TakeDamage(Data.AttackDamage);
+			}
+		}
+
+		if (_attackTime >= _attackDuration)
+		{
+			_isAttacking = false;
+			_cooldownLeft = Data.AttackCooldown;
+		}
+	}
+
+	private bool IsInReach(Player player)
+	{
+		Vector3 toPlayer = player.GlobalPosition - GlobalPosition;
+		if (toPlayer.Length() > Data.AttackReach) return false;
+
+		toPlayer.Y = 0;
+		Vector3 forward = -GlobalBasis.Z;
+		return forward.AngleTo(toPlayer) <= Mathf.DegToRad(Data.AttackAngle);
 	}
 
 	// The group lookup runs only until a player is found, and again if that node is freed.
-	private Node3D GetPlayer()
+	private Player GetPlayer()
 	{
 		if (!IsInstanceValid(_player))
 		{
-			_player = GetTree().GetFirstNodeInGroup(PlayerGroup) as Node3D;
+			_player = GetTree().GetFirstNodeInGroup(PlayerGroup) as Player;
 		}
 
 		return _player;
@@ -121,22 +193,16 @@ public partial class Enemy : CharacterBody3D
 		}
 	}
 
-	private void UpdateAnimation(bool inAttackRange)
+	private void UpdateAnimation()
 	{
-		if (_animation == null) return;
-
-		// Let a started attack finish.
-		if (_animation.CurrentAnimation == AttackAnimation && _animation.IsPlaying() && inAttackRange) return;
+		// StartAttack() plays the attack clip, and it is never interrupted.
+		if (_animation == null || _isAttacking) return;
 
 		StringName next = IdleAnimation;
 		float speedScale = 1.0f;
 		float groundSpeed = new Vector2(Velocity.X, Velocity.Z).Length();
 
-		if (inAttackRange)
-		{
-			next = AttackAnimation;
-		}
-		else if (groundSpeed > 0.1f)
+		if (groundSpeed > 0.1f)
 		{
 			next = WalkAnimation;
 			speedScale = groundSpeed / Data.WalkAnimationSpeed;
@@ -144,7 +210,6 @@ public partial class Enemy : CharacterBody3D
 
 		_animation.SpeedScale = speedScale;
 
-		// The attack clip does not loop, so it is restarted once it ends.
 		if (_animation.CurrentAnimation != next || !_animation.IsPlaying())
 		{
 			_animation.Play(next, AnimationBlendTime);
