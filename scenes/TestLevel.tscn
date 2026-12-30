@@ -7,6 +7,7 @@
 [ext_resource type="PackedScene" uid="uid://6xje2b5endcs" path="res://assets/models/modules/ruin_arch/ruin_arch.gltf" id="5_5n3yh"]
 [ext_resource type="PackedScene" uid="uid://bgyh5w48ge4ty" path="res://assets/models/modules/ruin_wall/ruin_wall.gltf" id="6_0n17k"]
 [ext_resource type="PackedScene" uid="uid://d2mh5ack255ky" path="res://assets/models/modules/ruin_column/ruin_column.gltf" id="7_0n17k"]
+[ext_resource type="PackedScene" uid="uid://cjiq74o7u7k3n" path="res://assets/models/modules/ruin_floor/ruin_floor.gltf" id="8_g3y3g"]
 
 [sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_sky"]
 sky_top_color = Color(0.3, 0.47, 0.72, 1)
@@ -78,3 +79,15 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17.04434, 0, -16.966002)
 
 [node name="ruin_column" parent="." unique_id=1379056711 instance=ExtResource("7_0n17k")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.1555548, 0, -17.082762)
+
+[node name="ruin_floor" parent="." unique_id=2100036815 instance=ExtResource("8_g3y3g")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.2291794, 0, -12.604463)
+
+[node name="ruin_floor2" parent="." unique_id=2104065041 instance=ExtResource("8_g3y3g")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.2485857, 0, -12.589435)
+
+[node name="ruin_floor3" parent="." unique_id=775064011 instance=ExtResource("8_g3y3g")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.1967988, 0, -10.623574)
+
+[node name="ruin_floor4" parent="." unique_id=208082088 instance=ExtResource("8_g3y3g")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.191903, 0, -10.604318)
