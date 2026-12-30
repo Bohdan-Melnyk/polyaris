@@ -112,8 +112,7 @@ public partial class Enemy : CharacterBody3D
 		_placedOnGround = true;
 
 		Vector3 offset = Vector3.Up * GroundProbeHeight;
-		var query = PhysicsRayQueryParameters3D.Create(GlobalPosition + offset, GlobalPosition - offset, CollisionMask);
-		query.Exclude = new Godot.Collections.Array<Rid> { GetRid() };
+		var query = PhysicsRayQueryParameters3D.Create(GlobalPosition + offset, GlobalPosition - offset, Layers.World);
 
 		var hit = GetWorld3D().DirectSpaceState.IntersectRay(query);
 		if (hit.Count > 0)

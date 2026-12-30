@@ -1,3 +1,7 @@
 # Godot 4+ specific ignores
 .godot/
 /android/
+
+# Temporary copies of GDExtension libraries made by the editor (Terrain3D)
+~*.dll
+~*.TMP
