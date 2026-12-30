@@ -4,6 +4,9 @@
 [ext_resource type="PackedScene" uid="uid://cbc0had13o1vn" path="res://scenes/Player.tscn" id="1_dojpo"]
 [ext_resource type="Terrain3DMaterial" uid="uid://d1h61s1gcxm2o" path="res://terrain/terrain_material.tres" id="3_tmat"]
 [ext_resource type="Terrain3DAssets" uid="uid://bkh7obk1sowes" path="res://terrain/terrain_assets.tres" id="4_tass"]
+[ext_resource type="PackedScene" uid="uid://6xje2b5endcs" path="res://assets/models/modules/ruin_arch/ruin_arch.gltf" id="5_5n3yh"]
+[ext_resource type="PackedScene" uid="uid://bgyh5w48ge4ty" path="res://assets/models/modules/ruin_wall/ruin_wall.gltf" id="6_0n17k"]
+[ext_resource type="PackedScene" uid="uid://d2mh5ack255ky" path="res://assets/models/modules/ruin_column/ruin_column.gltf" id="7_0n17k"]
 
 [sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_sky"]
 sky_top_color = Color(0.3, 0.47, 0.72, 1)
@@ -51,3 +54,27 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.2, 0)
 
 [node name="Enemy" parent="." unique_id=939836320 instance=ExtResource("1_1fpmp")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.421094, 0.1, -22.427204)
+
+[node name="ruin_arch" parent="." unique_id=975892578 instance=ExtResource("5_5n3yh")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.076334, 0, -16.929594)
+
+[node name="ruin_wall" parent="." unique_id=1274989230 instance=ExtResource("6_0n17k")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.070633, 0, -16.875074)
+
+[node name="ruin_wall2" parent="." unique_id=158947642 instance=ExtResource("6_0n17k")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.9916186, 0, -16.800444)
+
+[node name="ruin_wall3" parent="." unique_id=531407869 instance=ExtResource("6_0n17k")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.973225, 0, -16.75788)
+
+[node name="ruin_wall4" parent="." unique_id=1259798551 instance=ExtResource("6_0n17k")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13.063609, -0.027242184, -16.984951)
+
+[node name="ruin_wall5" parent="." unique_id=1924030716 instance=ExtResource("6_0n17k")]
+transform = Transform3D(0.99977016, 0.020220563, -0.007120219, -0.020263847, 0.9997763, -0.0060601663, 0.006996087, 0.0062030563, 0.9999563, -15.091375, 2.3841858e-07, -16.971603)
+
+[node name="ruin_wall6" parent="." unique_id=579037455 instance=ExtResource("6_0n17k")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17.04434, 0, -16.966002)
+
+[node name="ruin_column" parent="." unique_id=1379056711 instance=ExtResource("7_0n17k")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.1555548, 0, -17.082762)

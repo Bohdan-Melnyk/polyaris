@@ -27,5 +27,5 @@
 - Depth: model separate stones and tiles, darken joints and undersides with vertex colors.
 - Vertex color export: `export_vertex_color="NAME"`; `"ACTIVE"` writes a white layer that Godot uses instead.
 - Static props and modules: `.gltf` that references the shared atlas. Use `tools/blender/polyaris_kit.py` (stones, UVs, material, export).
-- Ruin modules: 2 m grid, 3 m high, 0.6 m thick, same `COURSES` heights. Examples: `tools/blender/ruin_wall.py`, `ruin_wall_broken.py`, `ruin_arch.py` (two cells long).
+- Ruin modules: 2 m grid, 3 m high, 0.6 m thick, same `COURSES` heights. Examples: `tools/blender/ruin_wall.py`, `ruin_wall_broken.py`, `ruin_arch.py` (two cells long), `ruin_column.py` (round, free-standing).
 - Module ends lie exactly on the grid (no joint gap), the dark core stops `CORE_INSET` before them. Otherwise light shows through the seam.
