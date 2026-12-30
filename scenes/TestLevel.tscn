@@ -2,9 +2,8 @@
 
 [ext_resource type="PackedScene" uid="uid://dbpj143oxee4l" path="res://scenes/Enemy.tscn" id="1_1fpmp"]
 [ext_resource type="PackedScene" uid="uid://cbc0had13o1vn" path="res://scenes/Player.tscn" id="1_dojpo"]
-[ext_resource type="Terrain3DMaterial" path="res://terrain/terrain_material.tres" id="3_tmat"]
+[ext_resource type="Terrain3DMaterial" uid="uid://d1h61s1gcxm2o" path="res://terrain/terrain_material.tres" id="3_tmat"]
 [ext_resource type="Terrain3DAssets" uid="uid://bkh7obk1sowes" path="res://terrain/terrain_assets.tres" id="4_tass"]
-[ext_resource type="PackedScene" uid="uid://bmuajfqika4n0" path="res://assets/models/monsters/monster1/monster1.gltf" id="5_8xg12"]
 
 [sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_sky"]
 sky_top_color = Color(0.3, 0.47, 0.72, 1)
@@ -20,6 +19,11 @@ background_mode = 2
 sky = SubResource("Sky_main")
 ambient_light_source = 3
 tonemap_mode = 2
+fog_enabled = true
+fog_light_color = Color(0.83, 0.76, 0.66, 1)
+fog_density = 0.0015
+fog_aerial_perspective = 0.3
+fog_sky_affect = 0.3
 
 [node name="TestLevel" type="Node3D" unique_id=702329382]
 
@@ -37,7 +41,7 @@ transform = Transform3D(0.81915206, -0.32898995, 0.46984634, 0, 0.81915206, 0.57
 light_color = Color(1, 0.93, 0.8, 1)
 light_energy = 1.2
 shadow_enabled = true
-directional_shadow_max_distance = 200.0
+directional_shadow_max_distance = 150.0
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=1012550825]
 environment = SubResource("Environment_d0gs8")
@@ -46,7 +50,4 @@ environment = SubResource("Environment_d0gs8")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.2, 0)
 
 [node name="Enemy" parent="." unique_id=939836320 instance=ExtResource("1_1fpmp")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.340343, 0.6, -11.570942)
-
-[node name="monster1" parent="." unique_id=2109121470 instance=ExtResource("5_8xg12")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.421094, 0.0919044, -2.1036348)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.421094, 0.1, -22.427204)

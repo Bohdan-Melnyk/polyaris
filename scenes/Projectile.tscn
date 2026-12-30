@@ -9,6 +9,8 @@ radius = 0.15
 radius = 0.15
 
 [node name="Projectile" type="Area3D" unique_id=429822588]
+collision_layer = 8
+collision_mask = 5
 script = ExtResource("1_dprbf")
 
 [node name="MeshInstance3D" type="MeshInstance3D" parent="." unique_id=355788489]

@@ -8,6 +8,12 @@ public partial class Player : CharacterBody3D
 	[Export] public float JumpVelocity = 4.5f;
 	[Export] public float MouseSensitivity = 0.002f;
 
+	private static readonly StringName MoveLeftAction = "move_left";
+	private static readonly StringName MoveRightAction = "move_right";
+	private static readonly StringName MoveForwardAction = "move_forward";
+	private static readonly StringName MoveBackAction = "move_back";
+	private static readonly StringName JumpAction = "jump";
+
 	private Node3D _head;
 	private float _gravity = ProjectSettings.GetSetting("physics/3d/default_gravity").AsSingle();
 
@@ -17,6 +23,11 @@ public partial class Player : CharacterBody3D
 		// Get the Head node which will handle the vertical rotation of the camera.
 		_head = GetNode<Node3D>("Head");
 		
+		EnsureKeyAction(MoveLeftAction, Key.A);
+		EnsureKeyAction(MoveRightAction, Key.D);
+		EnsureKeyAction(MoveForwardAction, Key.W);
+		EnsureKeyAction(MoveBackAction, Key.S);
+
 		// Capture the mouse cursor.
 		Input.MouseMode = Input.MouseModeEnum.Captured;
 	}
@@ -38,7 +49,7 @@ public partial class Player : CharacterBody3D
 		}
 
 		// Handle jump.
-		if (Input.IsActionJustPressed("ui_accept"))
+		if (Input.IsActionJustPressed(JumpAction))
 		{
 			if (IsOnFloor())
 			{
@@ -49,8 +60,8 @@ public partial class Player : CharacterBody3D
 		// Determine movement speed based on sprint input.
 		float speed = Input.IsActionPressed("sprint") ? SprintSpeed : WalkSpeed;
 
-		// Get input direction from WASD / Arrows.
-		Vector2 inputDir = Input.GetVector("ui_left", "ui_right", "ui_up", "ui_down");
+		// Get input direction from WASD.
+		Vector2 inputDir = Input.GetVector(MoveLeftAction, MoveRightAction, MoveForwardAction, MoveBackAction);
 		Vector3 direction = (Transform.Basis * new Vector3(inputDir.X, 0, inputDir.Y)).Normalized();
 
 		if (direction != Vector3.Zero)
@@ -66,6 +77,17 @@ public partial class Player : CharacterBody3D
 
 		Velocity = velocity;
 		MoveAndSlide();
+	}
+
+	// Registers the action at runtime unless it is already defined in the Input Map.
+	private static void EnsureKeyAction(StringName action, Key key)
+	{
+		if (InputMap.HasAction(action))
+			return;
+
+		InputMap.AddAction(action);
+		// Physical keycode keeps the WASD position on any keyboard layout.
+		InputMap.ActionAddEvent(action, new InputEventKey { PhysicalKeycode = key });
 	}
 
 	// Handle input events.

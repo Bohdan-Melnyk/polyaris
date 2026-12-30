@@ -13,7 +13,7 @@
   - Props / foliage cards: 80–150 tris
   - Modular architecture / trees / bridges: 250–450 tris
   - FPS viewmodel/weapon: 1500–3500 tris
-  - Monsters (each): 1500–3000 tris
+  - Monsters (each): 1500–3500 tris
 
 ## Atlas Mapping Zones
 - Stone / ruins: #9E9584, #5A5E52
