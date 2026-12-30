@@ -16,9 +16,15 @@
   - Monsters (each): 1500–3500 tris
 
 ## Atlas Mapping Zones
-- Stone / ruins: #9E9584, #5A5E52
-- Terracotta / roofs: #8A4630
-- Wood / bark: #463428
-- Foliage: #35422E, #546243
-- Bone / horns: #C8BFA8, dark fur: #232224
-- Weapon metal / crystal: #8C6D3F, #3A6EE8
+- Atlas: `polyaris_atlas_v2.png`, 8x8 cells. Names and (row, column): `tools/atlas/polyaris_atlas_v2.py`.
+- Stone / ruins: stone, stone_dark, limestone, rock_grey, moss
+- Terracotta / roofs: terracotta, roof_tile
+- Wood / bark: wood, walnut, bark_light
+- Foliage: foliage_dark, foliage, leaf_oak, leaf_olive, grass_dry, straw, reed
+- Monsters: bone, horn, claw, fur*, hide, shell, membrane*, skin*, eye (glows)
+- Weapons: steel, steel_light, brass, walnut, leather*, crystal, mana_vein (glows)
+- UV islands stay inside one cell, 1/16 margin, V along the form (random slant per stone, or stone looks like wood). Example: `tools/blender/waystone.py`.
+- Depth: model separate stones and tiles, darken joints and undersides with vertex colors.
+- Vertex color export: `export_vertex_color="NAME"`; `"ACTIVE"` writes a white layer that Godot uses instead.
+- Static props and modules: `.gltf` that references the shared atlas. Use `tools/blender/polyaris_kit.py` (stones, UVs, material, export).
+- Ruin modules: 2 m grid, 3 m high, 0.6 m thick, same `COURSES` heights. Example: `tools/blender/ruin_wall.py`.

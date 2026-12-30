@@ -5,40 +5,29 @@
 
 ## Почати звідси
 1. Перевірити `git status`. Якщо зміни з "Не закомічено" ще там, нагадати мені про коміт.
-2. Отримати мої відповіді з "Чекає мого рішення".
-3. Якщо атлас схвалено, робити "Наступний крок".
+2. Робити "Наступний крок". Одна задача = один модуль.
 
 ## Поточна фаза
 Phase 1: вертикальний зріз.
 
 ## Зроблено на останньому кроці
-- 1.3–1.5: здоров'я гравця, удар монстра зі шкодою і паузою, перезапуск рівня після смерті. Числа атаки: `scripts/EnemyData.cs`, опис: `GENERAL_PLAN.md`, 4.2.
-- 1.6, перша частина: атлас з мазками `polyaris_atlas_v2.png`, 44 кольори (`GENERAL_PLAN.md`, 2.2). Генератор: `python tools/atlas/polyaris_atlas_v2.py`.
-- Перевірено: `dotnet build` без помилок і попереджень; тестовий скрипт на тимчасовій копії тричі пройшов бій, смерть і перезапуск. Вигляд удару на екрані не перевірявся.
+- Стиль `waystone` схвалено (1.6).
+- 1.8: `ruin_wall`, ціла стіна 2 x 3 м, 408 трикутників, з колізією. Кадр: `docs/reference/ruin_wall.png` (три модулі поруч).
+- Спільний код моделей: `tools/blender/polyaris_kit.py`.
+- Перевірено на тимчасовій копії: текстура, стики, колізія, схил 22°. Стіна на рівень не поставлена.
 
 ## Не закомічено
-- `scripts/Player.cs`, `scripts/Enemy.cs`, `scripts/EnemyData.cs`
-- `tools/atlas/`, `assets/textures/atlas/polyaris_atlas_v2*.png` (і `.import`, коли Godot їх створить)
-- `GENERAL_PLAN.md`, `SHORT_TERM.md`
-
-## Зробити мені в редакторі
-- Обидва `polyaris_atlas_v2*.png`: Import → Compress Mode: Lossless → Reimport.
-- Зіграти кілька боїв і оцінити 25 шкоди та паузу 0.8 с.
-
-## Чекає мого рішення
-- Чи підходить вигляд мазків на атласі v2.
-- Чи підходять 25 шкоди за удар і пауза 0.8 с (змінюються в `resources/basic_enemy.tres`).
-- Гвинтівка (до 1.16): `mana-rifle-common.jpeg` (магазин знизу) чи зброя з `first-person.png` (кристал у прикладі).
-- Чи затверджувати 2 монстрів і карту: `GENERAL_PLAN.md`, розділ 7.
+- `assets/textures/atlas/polyaris_atlas_v2*.png.import`
+- `tools/blender/`: `polyaris_kit.py`, `waystone.py`, `ruin_wall.py`
+- `assets/models/props/`, `assets/models/modules/`, `docs/reference/waystone_*.png`, `ruin_wall.png` (і `.import`, коли Godot їх створить)
+- `docs/BLENDER_AGENT_RULES.md`, `GENERAL_PLAN.md`, `SHORT_TERM.md`
 
 ## Наступний крок
-1.6, друга частина: один тестовий проп у Blender з атласом v2, скріншоти зблизька і з 20 м.
-- Blender: `D:\Programs\blender.exe`, запуск у фоні як у `tools/blender/monster1.py`.
-- Правила: `docs/BLENDER_AGENT_RULES.md` (там ще стара палітра, нові зони дописати після схвалення атласу).
+1.9: зламана стіна `ruin_wall_broken`, на тій самій сітці й рядах, що `ruin_wall`.
 
 ## Потім
-1. 1.7: спільний матеріал `mat_polyaris_atlas.tres`.
-2. 1.8–1.13: модулі руїн, по одному на задачу. Аркуш із модулями необов'язковий, без нього орієнтир: арки з `first-person.png`.
+1. 1.10–1.13: арка, колона, підлога, уламки. Орієнтир для арки: `first-person.png`. Монстру потрібен прохід від 4.5 м.
+2. 1.7 (спільний `.tres`) модулі не блокує. Створювати лише з мого дозволу.
 3. Далі за `GENERAL_PLAN.md`, розділ 5.
 
 ## Відомий баг (не виправлено)
