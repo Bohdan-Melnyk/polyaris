@@ -101,7 +101,7 @@ Prefer a static `Layers` class with named constants over magic numbers.
 - Final summary: 3 to 5 lines (what changed, build status, required manual editor step).
 
 ## 9. Docs Index (read on demand)
-- `SHORT_TERM.md` : where work stopped and the next step. Read it first; after each step rewrite it briefly (update this, not AGENTS.md).
+- `STATUS.md` : where work stopped and the next step. Read it first; after each step rewrite it briefly (update this, not AGENTS.md).
 - `GENERAL_PLAN.md` : overall plan and task statuses. Take next steps from here instead of scanning the project; update a status when it changes.
 - `docs/WORLD.md` : lore, factions, monsters, mana rules. `DRAFT`
 - `docs/DESIGN.md` : weapons, attachments, enemies, progression. `DRAFT`

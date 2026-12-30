@@ -1,4 +1,4 @@
-"""Animation clips for Monster1: idle, walk, run and attack.
+"""Animation clips for Monster1: idle, walk, run, attack, crouch and crouch_attack.
 
 Used by monster1.py. Every clip is a function(rig, frame) -> Pose, sampled on each frame at 30 fps.
 
@@ -6,7 +6,7 @@ Rotations are given around the armature axes, in the modelled stance (the monste
     pitch (X): positive swings a hanging limb forward and leans an upright part back
     roll  (Y): positive lowers the right side
     yaw   (Z): positive turns to the left
-Clips are in place: the game moves the body, at WALK_SPEED / RUN_SPEED the hooves do not slide.
+Clips are in place: the game moves the body, at WALK_SPEED / RUN_SPEED / CROUCH_SPEED the hooves do not slide.
 """
 
 import math
@@ -21,6 +21,8 @@ IDLE_FRAMES = 120
 WALK_FRAMES, WALK_SPEED, WALK_STANCE = 36, 2.0, 0.62     # stance: part of the cycle a hoof is on the ground
 RUN_FRAMES, RUN_SPEED, RUN_STANCE = 22, 6.0, 0.36
 ATTACK_FRAMES = 42
+CROUCH_FRAMES, CROUCH_SPEED, CROUCH_STANCE = 40, 1.2, 0.66
+CROUCH_ATTACK_FRAMES = 36
 
 
 # --- Curves -----------------------------------------------------------------
@@ -230,6 +232,35 @@ def run(rig, frame):
     return pose
 
 
+def crouch(rig, frame):
+    """Squatting walk under low ceilings: at most 2.4 m tall, fits the 2.5 m wide passage of ruin_arch."""
+    t = frame / CROUCH_FRAMES
+    pose = Pose(rig)
+    pose.hips_offset = Vector((0.05 * wave(t, 0.31), -0.30, -0.84 + 0.025 * wave(t, 0.31, 2)))
+    pose.set("Hips", pitch=-20, roll=-2 * wave(t, 0.31), yaw=6 * wave(t))
+    pose.set("Spine", pitch=-16 + wave(t, 0.10, 2), yaw=-5 * wave(t, 0.03))
+    pose.set("Chest", pitch=-7 + wave(t, 0.14, 2), yaw=-6 * wave(t, 0.05))
+    pose.set("Neck", pitch=8 + 1.5 * wave(t, 0.38, 2), yaw=3 * wave(t, 0.05))
+    pose.set("Head", pitch=64 + 1.5 * wave(t, 0.42, 2), yaw=3 * wave(t, 0.06))
+    pose.set("Jaw", pitch=-6)
+    for side, suffix in SIDES:
+        phase = (t + (0.0 if side > 0 else 0.5)) % 1.0
+        # The arms stay folded in front of the body, away from the sides of the passage.
+        pose.raise_arm(side, suffix, lift=-9, swing=34 - 12 * wave(phase, 0.04), elbow=66 - 9 * wave(phase, 0.12),
+                       hand=-30, fingers=-10)
+    crouch_legs(pose, t)
+    pose.swing_tail(t, 1, 7, -34)
+    return pose
+
+
+def crouch_legs(pose, t):
+    for side, suffix in SIDES:
+        step(pose, side, suffix, (t + (0.0 if side > 0 else 0.5)) % 1.0, CROUCH_SPEED, CROUCH_FRAMES, CROUCH_STANCE,
+             0.20, -0.02, 0.04,
+             [(0.0, -14), (0.20, -20), (0.40, -28), (0.66, -50), (0.78, -60), (0.92, -22)],
+             [(0.0, 0), (0.45, 0), (0.66, -34), (0.78, -46), (0.92, 4)])
+
+
 def attack(rig, frame):
     """Lunging swipe with the right claw. Wind-up 0-14, strike 14-20, hit at 18, recovery until 42."""
     def key(*keys):
@@ -298,12 +329,48 @@ def attack(rig, frame):
     return pose
 
 
+def crouch_attack(rig, frame):
+    """Straight low thrust with the right claw from the squat. Wind-up 0-13, hit at 17, recovery until 36.
+
+    Everything is added to the first crouch pose. It has to stay inside the passage of ruin_arch, like crouch.
+    """
+    def key(*keys):
+        return curve(frame, keys)
+
+    pose = crouch(rig, 0)
+
+    def add(bone, pitch=0.0, roll=0.0, yaw=0.0):
+        pose.rotation[bone] = pose.rotation[bone] @ turn(pitch, roll, yaw)
+
+    twist = key((0, 0), (12, -7), (13, -7), (17, 7), (20, 8), (25, 6), (36, 0))
+    pose.hips_offset += Vector((0, key((0, 0), (12, -0.12), (13, -0.12), (17, 0.26), (20, 0.30), (25, 0.24), (36, 0)),
+                                key((0, 0), (12, -0.03), (17, -0.04), (25, -0.04), (36, 0))))
+    add("Hips", yaw=twist * 0.6)
+    add("Spine", yaw=twist)
+    add("Chest", yaw=twist)
+    add("Neck", yaw=-twist)
+    add("Head", yaw=-twist * 1.4)
+    add("Jaw", pitch=key((0, 0), (9, -6), (13, -20), (17, -28), (22, -18), (32, 0)))
+    add("UpperArm_R", pitch=key((0, 0), (12, -52), (13, -53), (17, 84), (20, 87), (25, 70), (36, 0)),
+        roll=key((0, 0), (12, 5), (17, 0), (36, 0)),
+        yaw=key((0, 0), (13, 0), (17, 14), (20, 16), (25, 12), (36, 0)))
+    add("LowerArm_R", pitch=key((0, 0), (12, 34), (13, 34), (17, -58), (20, -56), (25, -40), (36, 0)))
+    add("Hand_R", pitch=key((0, 0), (12, 10), (17, 40), (20, 26), (25, 10), (36, 0)))
+    add("Fingers_R", pitch=key((0, 0), (12, -14), (17, 16), (20, 30), (25, 20), (36, 0)))
+    add("UpperArm_L", pitch=key((0, 0), (12, 8), (17, 4), (36, 0)),
+        yaw=key((0, 0), (12, 0), (17, -30), (25, -25), (36, 0)))
+    crouch_legs(pose, 0.0)      # again, the hips have moved
+    return pose
+
+
 # (name, clip, frames); Godot turns the "-loop" suffix into a looping animation and removes it from the name.
 CLIPS = [
     ("idle-loop", idle, IDLE_FRAMES),
     ("walk-loop", walk, WALK_FRAMES),
     ("run-loop", run, RUN_FRAMES),
     ("attack", attack, ATTACK_FRAMES),
+    ("crouch-loop", crouch, CROUCH_FRAMES),
+    ("crouch_attack", crouch_attack, CROUCH_ATTACK_FRAMES),
 ]
 
 
