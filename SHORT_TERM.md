@@ -1,6 +1,6 @@
 # SHORT_TERM: де я зупинився
 
-Оновлено 30.12.2026, гілка `master`.
+Оновлено 30.12.2026, гілка `phase-1`.
 Загальний план і статуси всіх задач: `GENERAL_PLAN.md`.
 
 ## Почати звідси
@@ -11,22 +11,23 @@
 Phase 1: вертикальний зріз.
 
 ## Зроблено на останньому кроці
-- Стиль `waystone` схвалено (1.6).
-- 1.8: `ruin_wall`, ціла стіна 2 x 3 м, 408 трикутників, з колізією. Кадр: `docs/reference/ruin_wall.png` (три модулі поруч).
-- Спільний код моделей: `tools/blender/polyaris_kit.py`.
-- Перевірено на тимчасовій копії: текстура, стики, колізія, схил 22°. Стіна на рівень не поставлена.
+- 1.22: монстр присідає перед `ruin_arch`, проходить її, а гравця за нею б'є низьким ударом із присіду. Кліпи `crouch` і `crouch_attack` у `monster1`, логіка в `Enemy.cs`, числа в `EnemyData.cs`. Кадри: `docs/reference/monster1_crouch.png`, `monster1_crouch_attack.png`.
+- Перевірено на тимчасовій копії: 34 сценарії. Гравця, що стоїть навпроти отвору, монстр дістає на будь-якій відстані. У `TestLevel` арки ще немає.
+- Відомі межі (чекають на навігацію, 1.15): якщо гравець за аркою стоїть збоку, монстр упирається в її бік і застрягає; не по центру руки заходять у камінь. На схилі 25° угору він застрягає під аркою.
+- Вигляд арки, зламаної стіни, присіду й низького удару ще не схвалено.
 
 ## Не закомічено
-- `assets/textures/atlas/polyaris_atlas_v2*.png.import`
-- `tools/blender/`: `polyaris_kit.py`, `waystone.py`, `ruin_wall.py`
-- `assets/models/props/`, `assets/models/modules/`, `docs/reference/waystone_*.png`, `ruin_wall.png` (і `.import`, коли Godot їх створить)
+- `tools/blender/`: `polyaris_kit.py`, `ruin_wall.py`, `ruin_wall_broken.py`, `ruin_arch.py`, `monster1_anim.py`
+- `assets/models/modules/`: `ruin_wall/`, `ruin_wall_broken/`, `ruin_arch/` (і `.import`, коли Godot їх створить)
+- `assets/models/monsters/monster1/`, `scripts/Enemy.cs`, `scripts/EnemyData.cs`
+- `docs/reference/`: `ruin_wall_broken.png`, `ruin_arch.png`, `monster1_crouch.png`, `monster1_crouch_attack.png`
 - `docs/BLENDER_AGENT_RULES.md`, `GENERAL_PLAN.md`, `SHORT_TERM.md`
 
 ## Наступний крок
-1.9: зламана стіна `ruin_wall_broken`, на тій самій сітці й рядах, що `ruin_wall`.
+1.11: колона.
 
 ## Потім
-1. 1.10–1.13: арка, колона, підлога, уламки. Орієнтир для арки: `first-person.png`. Монстру потрібен прохід від 4.5 м.
+1. 1.12–1.13: підлога, уламки.
 2. 1.7 (спільний `.tres`) модулі не блокує. Створювати лише з мого дозволу.
 3. Далі за `GENERAL_PLAN.md`, розділ 5.
 
