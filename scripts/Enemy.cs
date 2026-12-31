@@ -24,6 +24,20 @@ public partial class Enemy : CharacterBody3D
 	// The probes are a bit thinner than the body and start above small bumps of the ground.
 	private const float ProbeSkin = 0.05f;
 	private const float ProbeGroundGap = 0.3f;
+	// Seconds between two path searches. In between the enemy follows the path it already has.
+	private const float RepathInterval = 0.25f;
+	// Farther than this from the navigation mesh counts as open ground without navigation.
+	private const float OffMeshDistance = 2.0f;
+	// Distance on the ground at which a point of the path counts as reached.
+	private const float PathPointDistance = 0.3f;
+	// Radians per second. Corners of a path would make the body snap around without it.
+	private const float TurnSpeed = 10.0f;
+	// The enemy has to face the player this closely (radians) before the blow starts.
+	private const float AttackFacing = 0.1f;
+	// Contacts that point up more than this are the ground (45 degrees, the default FloorMaxAngle).
+	private const float FloorNormalY = 0.7f;
+	// Half of the player's capsule: the blow and its wall check aim at the chest, not at the feet.
+	private const float PlayerMiddle = 0.9f;
 
 	private AnimationPlayer _animation;
 	private bool _placedOnGround;
@@ -46,6 +60,13 @@ public partial class Enemy : CharacterBody3D
 	private float _stanceCheckLeft;
 	private float _clearTime;
 
+	// Null where there is no navigation mesh, then the enemy walks straight.
+	private Vector3[] _path;
+	private int _pathIndex;
+	private float _repathLeft;
+	private bool _isPlayerOffMesh;
+	private PhysicsRayQueryParameters3D _sightQuery;
+
 	public override void _Ready()
 	{
 		if (Data == null)
@@ -63,6 +84,8 @@ public partial class Enemy : CharacterBody3D
 			GD.PushWarning("Enemy: Model/AnimationPlayer not found, the enemy will not animate");
 		}
 
+		_collision = GetNodeOrNull<CollisionShape3D>("CollisionShape3D");
+		_sightQuery = PhysicsRayQueryParameters3D.Create(Vector3.Zero, Vector3.Zero, Layers.World);
 		SetupCrouch();
 
 		// Initialize health with a safe fallback if Data is null
@@ -102,7 +125,7 @@ public partial class Enemy : CharacterBody3D
 			Vector3 direction = Vector3.Zero;
 			if (player != null && !player.IsDead)
 			{
-				direction = ChasePlayer(player);
+				direction = ChasePlayer(player, (float)delta);
 			}
 
 			// Between two low attacks the enemy stays down instead of bobbing up and squatting again.
@@ -124,32 +147,137 @@ public partial class Enemy : CharacterBody3D
 		UpdateAnimation();
 	}
 
-	// Turns to the player, starts an attack when close enough and returns the direction to walk in.
-	private Vector3 ChasePlayer(Player player)
+	// Turns, starts an attack when close enough and returns the direction to walk in.
+	private Vector3 ChasePlayer(Player player, float delta)
 	{
 		float distance = GlobalPosition.DistanceTo(player.GlobalPosition);
 		if (distance > Data.DetectionRange) return Vector3.Zero;
 
-		Vector3 toPlayer = player.GlobalPosition - GlobalPosition;
-		toPlayer.Y = 0;
-		Vector3 direction = toPlayer.Normalized();
+		Vector3 direction = GroundOffset(GlobalPosition, player.GlobalPosition).Normalized();
 
-		if (direction != Vector3.Zero)
+		if (_cooldownLeft > 0)
 		{
-			// Face the player (-Z is forward in Godot)
-			Rotation = new Vector3(0, Mathf.Atan2(-direction.X, -direction.Z), 0);
+			TurnTo(direction, delta);
+			return Vector3.Zero;
 		}
 
-		if (_cooldownLeft > 0) return Vector3.Zero;
-		if (distance > Data.AttackRange) return direction;
+		if (distance > Data.AttackRange || !CanSee(player)) return Walk(player, direction, delta);
 
 		// The normal attack straightens the body, so under a low ceiling only the low one fits.
 		bool isLow = _canCrouch && IsCeilingLow(direction * Data.AttackHeadroom);
 		// Until it is down (or if it has no low attack) the enemy keeps coming.
-		if (isLow && !(_isCrouching && _canCrouchAttack)) return direction;
+		if (isLow && !(_isCrouching && _canCrouchAttack)) return Walk(player, direction, delta);
 
-		StartAttack(isLow);
+		if (TurnTo(direction, delta))
+		{
+			StartAttack(isLow);
+		}
+
 		return Vector3.Zero;
+	}
+
+	// Returns the direction along the path, or the given straight one where there is no navigation mesh.
+	private Vector3 Walk(Player player, Vector3 straight, float delta)
+	{
+		_repathLeft -= delta;
+		if (_repathLeft <= 0)
+		{
+			_repathLeft = RepathInterval;
+			UpdatePath(player.GlobalPosition);
+		}
+
+		Vector3 direction = straight;
+		if (_path != null)
+		{
+			// Heights are ignored: the mesh is up to 0.6 m above the ground, so a 3D distance may never get small.
+			while (_pathIndex < _path.Length && GroundOffset(GlobalPosition, _path[_pathIndex]).Length() < PathPointDistance)
+			{
+				_pathIndex++;
+			}
+
+			if (_pathIndex < _path.Length)
+			{
+				direction = GroundOffset(GlobalPosition, _path[_pathIndex]).Normalized();
+			}
+			else if (!_isPlayerOffMesh)
+			{
+				// The closest reachable place: wait here instead of pushing against the wall.
+				TurnTo(straight, delta);
+				return Vector3.Zero;
+			}
+		}
+
+		TurnTo(direction, delta);
+		return SlideAlongWall(direction);
+	}
+
+	private void UpdatePath(Vector3 target)
+	{
+		_path = null;
+		_pathIndex = 0;
+
+		Rid map = GetWorld3D().NavigationMap;
+		// A map without any navigation mesh has no owner for the point.
+		if (!NavigationServer3D.MapGetClosestPointOwner(map, target).IsValid) return;
+
+		// How far the player is from the mesh.
+		float gap = GroundOffset(NavigationServer3D.MapGetClosestPoint(map, target), target).Length();
+		_isPlayerOffMesh = gap > OffMeshDistance;
+		if (_isPlayerOffMesh)
+		{
+			// On open ground, or already past the edge of the mesh, a path would only lead back to it.
+			Vector3 closest = NavigationServer3D.MapGetClosestPoint(map, GlobalPosition);
+			if (GroundOffset(GlobalPosition, closest).Length() > OffMeshDistance) return;
+			if (GroundOffset(GlobalPosition, target).Length() <= gap + PathPointDistance) return;
+		}
+
+		_path = NavigationServer3D.MapGetPath(map, GlobalPosition, target, true);
+	}
+
+	private static Vector3 GroundOffset(Vector3 from, Vector3 to)
+	{
+		return new Vector3(to.X - from.X, 0, to.Z - from.Z);
+	}
+
+	// The path passes corners a bit closer than the body fits. Pushing into the corner would stop the enemy there.
+	private Vector3 SlideAlongWall(Vector3 direction)
+	{
+		// The curved side of an arch touches the head, and Godot counts that as a ceiling.
+		if (!IsOnWall() && !IsOnCeiling()) return direction;
+
+		for (int i = 0; i < GetSlideCollisionCount(); i++)
+		{
+			Vector3 normal = GetSlideCollision(i).GetNormal();
+			if (normal.Y > FloorNormalY) continue;
+
+			normal.Y = 0;
+			normal = normal.Normalized();
+			if (direction.Dot(normal) < 0)
+			{
+				direction = direction.Slide(normal).Normalized();
+			}
+		}
+
+		return direction;
+	}
+
+	// Returns true when the enemy already faces the direction (-Z is forward in Godot).
+	private bool TurnTo(Vector3 direction, float delta)
+	{
+		if (direction == Vector3.Zero) return true;
+
+		float target = Mathf.Atan2(-direction.X, -direction.Z);
+		float angle = Mathf.RotateToward(Rotation.Y, target, TurnSpeed * delta);
+		Rotation = new Vector3(0, angle, 0);
+		return Mathf.Abs(Mathf.AngleDifference(angle, target)) <= AttackFacing;
+	}
+
+	// False when a wall is between the middle of the body and the middle of the player.
+	private bool CanSee(Player player)
+	{
+		_sightQuery.From = _collision != null ? _collision.GlobalPosition : GlobalPosition + Vector3.Up;
+		_sightQuery.To = player.GlobalPosition + Vector3.Up * PlayerMiddle;
+		return GetWorld3D().DirectSpaceState.IntersectRay(_sightQuery).Count == 0;
 	}
 
 	private void StartAttack(bool isLow)
@@ -181,7 +309,7 @@ public partial class Enemy : CharacterBody3D
 		if (!_hitChecked && _attackTime >= _attackHitTime)
 		{
 			_hitChecked = true;
-			if (player != null && IsInReach(player))
+			if (player != null && IsInReach(player) && CanSee(player))
 			{
 				player.TakeDamage(Data.AttackDamage);
 			}
@@ -206,7 +334,6 @@ public partial class Enemy : CharacterBody3D
 
 	private void SetupCrouch()
 	{
-		_collision = GetNodeOrNull<CollisionShape3D>("CollisionShape3D");
 		if (Data == null || Data.CrouchHeight <= 0 || _collision?.Shape is not CapsuleShape3D capsule) return;
 		if (_animation == null || !_animation.HasAnimation(CrouchAnimation)) return;
 
