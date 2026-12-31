@@ -11,22 +11,21 @@
 Phase 1: вертикальний зріз.
 
 ## Зроблено на останньому кроці
-- 1.16: модель `heavy_mana_rifle` за концептом `mana-rifle-common.jpeg`: 3474 трикутники (ліміт 3500), 1.10 м, спільний атлас. `Magazine` і `Muzzle` окремими вузлами.
-- `polyaris_kit.py`: нові необов'язкові параметри (розмір мазка, модель без колізії, окремі частини, точки). Старі сім моделей після цього експортуються без змін.
-- Перевірено на тимчасовій копії в Godot: імпорт, вигляд з камери гравця, лінія прицілу. Кадри: `docs/reference/heavy_mana_rifle.png`, `heavy_mana_rifle_fps.png`.
-- 1.17: модель додано в `scenes/Player.tscn` (`Head/WeaponController/HeavyManaRifle`). Перевірено запуском `TestLevel` у тимчасовій копії: видно з камери, постріл витрачає ману.
-- 1.17: снаряд вилітає з `Muzzle` у точку під прицілом (`WeaponController.GetShotPath`). Впритул до стіни чи ворога постріл іде з камери, щоб не пройти крізь перешкоду. Перевірено 16 випадків у тимчасовій копії. Вигляд гвинтівки ще не схвалено.
-- 1.17: сітка снаряда в `scenes/Projectile.tscn` тепер куля (`Height` = 0.3), біле «яйце» біля дула прибрано.
-- Помічено: приклад заходить під HUD (HUD замінить 1.18); гвинтівка кидає тінь на землю, а тіла в гравця немає.
-- 1.15 гру вручну й кількох монстрів одночасно ще не перевірено.
+- 1.20: чотири невидимі стіни `LevelBounds` у `scenes/TestLevel.tscn` (±510 м, шар `World`). Перевірено запуском без вікна: гравець не проходить 4 сторони й 4 кути на швидкості 6 і 60 м/с, без стін падає. Кулі об ці стіни теж зникають.
+
+## Чекає на мене
+- Схвалити вигляд HUD (1.18) і гвинтівки (1.16, 1.17).
+- Пограти вручну: 1.15 (обхід стін, також кількома монстрами одночасно) і 1.17.
+- Помічено: гвинтівка кидає тінь на землю, а тіла в гравця немає.
 
 ## Не закомічено
-- 1.16: `tools/blender/heavy_mana_rifle.py`, `tools/blender/polyaris_kit.py`, `assets/models/weapons/heavy_mana_rifle/` (разом із `.import`), `docs/reference/heavy_mana_rifle.png`, `docs/reference/heavy_mana_rifle_fps.png`, `docs/BLENDER_AGENT_RULES.md`
-- 1.17: `scenes/Player.tscn`, `scripts/WeaponController.cs`, `scripts/Projectile.cs`, `scenes/Projectile.tscn`
+- 1.18: `scripts/WeaponHud.cs`, `scripts/CrystalGauge.cs`, `scripts/CrystalGauge.cs.uid`, `docs/reference/hud.png`
+- 1.19: `resources/basic_mana_rifles.tres`, `resources/heavy_mana_rifle.tres`, `resources/quiet_mana_pistol.tres`
+- 1.20: `scenes/TestLevel.tscn`, `docs/TERRAIN.md`
 - `GENERAL_PLAN.md`, `STATUS.md`
 
 ## Наступний крок
-1.18: новий HUD.
+1.21: мінімальні звуки (постріл, влучання, крок і удар монстра). Потрібні аудіофайли від мене.
 Або, якщо я скажу, WG.1: прототип генератора світу (1 регіон, тимчасова копія). План: `docs/WORLDGEN.md`, коду ще немає.
 
 ## Потім

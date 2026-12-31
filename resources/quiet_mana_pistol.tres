@@ -4,6 +4,7 @@
 
 [resource]
 script = ExtResource("1_yynof")
+WeaponName = "Quiet manapistol"
 Damage = 15.0
 ProjectileSpeed = 60.0
 ManaCost = 5.0
