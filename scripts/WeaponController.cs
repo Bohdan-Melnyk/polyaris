@@ -20,6 +20,13 @@ public partial class WeaponController : Node3D
 	// StringName is Godot's interned string; caching it avoids an allocation on every input event.
 	private static readonly StringName ReloadAction = "reload";
 
+	// Every weapon model marks the end of its barrel with a node of this name.
+	private const string MuzzleName = "Muzzle";
+	// Cosine of the largest angle between the view and a shot from the muzzle (about 25 degrees).
+	// The angle only gets this big when the target is right in front of the barrel.
+	private const float MinMuzzleAlignment = 0.9f;
+
+	private Node3D _muzzle;
 	private ManaCrystal _crystal;
 	private ManaCrystal[] _spares;
 	private bool _hasReloadAction;
@@ -58,6 +65,12 @@ public partial class WeaponController : Node3D
 		else
 		{
 			GD.PrintErr("ManaCrystalData is not assigned in WeaponController!");
+		}
+
+		_muzzle = FindChild(MuzzleName) as Node3D;
+		if (_muzzle == null)
+		{
+			GD.PushWarning("WeaponController: no 'Muzzle' node in the weapon model, shots start at the camera.");
 		}
 
 		_hasReloadAction = InputMap.HasAction(ReloadAction);
@@ -103,6 +116,7 @@ public partial class WeaponController : Node3D
 			if (ProjectileScene != null)
 			{
 				Node3D projectile = ProjectileScene.Instantiate<Node3D>();
+				Vector3 origin = GlobalPosition;
 				if (projectile is Projectile p)
 				{
 					p.Speed = Data.ProjectileSpeed;
@@ -110,12 +124,12 @@ public partial class WeaponController : Node3D
 					p.Damage = Data.Damage;
 					// Owner is the root node of the scene this node was saved in (Player).
 					p.Shooter = Owner as Node3D;
-					p.Direction = -GlobalTransform.Basis.Z.Normalized();
+					(origin, p.Direction) = GetShotPath(p);
 				}
 
 				// AddChild() triggers the projectile's _Ready(), so its fields are set above.
 				GetTree().CurrentScene.AddChild(projectile);
-				projectile.GlobalTransform = GlobalTransform;
+				projectile.GlobalTransform = new Transform3D(GlobalBasis, origin);
 			}
 			else
 			{
@@ -125,6 +139,40 @@ public partial class WeaponController : Node3D
 			EmitSignal(SignalName.ShotFired, GlobalPosition, Data.NoiseRadius);
 			EmitSignal(SignalName.StateChanged);
 		}
+	}
+
+	// The shot leaves the muzzle but flies to the point under the crosshair.
+	// This node sits at the camera, so its own transform is the player's line of sight.
+	private (Vector3 Origin, Vector3 Direction) GetShotPath(Projectile projectile)
+	{
+		Vector3 eye = GlobalPosition;
+		Vector3 forward = -GlobalBasis.Z.Normalized();
+		if (_muzzle == null) return (eye, forward);
+
+		PhysicsDirectSpaceState3D space = GetWorld3D().DirectSpaceState;
+		Vector3 muzzle = _muzzle.GlobalPosition;
+
+		// The model has no collision, so up close the barrel can be inside a wall or an enemy.
+		// Shooting from there would skip that obstacle, so the shot starts at the camera instead.
+		var clearance = new PhysicsShapeQueryParameters3D
+		{
+			Shape = projectile.HitShape,
+			Transform = new Transform3D(Basis.Identity, eye),
+			Motion = muzzle - eye,
+			CollisionMask = projectile.CollisionMask,
+		};
+		// CastMotion returns how far the shape can move, as a fraction of Motion; 1 means a free path.
+		if (space.CastMotion(clearance)[0] < 1.0f) return (eye, forward);
+
+		Vector3 target = eye + forward * Data.Range;
+		var hit = space.IntersectRay(PhysicsRayQueryParameters3D.Create(eye, target, projectile.CollisionMask));
+		if (hit.Count > 0)
+		{
+			target = hit["position"].AsVector3();
+		}
+
+		Vector3 direction = (target - muzzle).Normalized();
+		return direction.Dot(forward) < MinMuzzleAlignment ? (eye, forward) : (muzzle, direction);
 	}
 
 	private void StartReload()

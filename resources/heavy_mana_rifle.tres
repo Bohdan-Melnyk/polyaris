@@ -4,6 +4,7 @@
 
 [resource]
 script = ExtResource("1_a6pp6")
+WeaponName = "Heavy manarifle"
 Damage = 80.0
 ProjectileSpeed = 400.0
 ManaCost = 25.0

@@ -4,6 +4,7 @@
 
 [resource]
 script = ExtResource("1_aubru")
+WeaponName = "Manarifle"
 Damage = 25.0
 ProjectileSpeed = 40.0
 FireCooldown = 0.25
