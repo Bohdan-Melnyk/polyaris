@@ -1,6 +1,6 @@
 # STATUS: де я зупинився
 
-Оновлено 31.12.2026, гілка `phase-1`.
+Оновлено 31.12.2026, гілка `world-generation-w1`.
 Загальний план і статуси всіх задач: `GENERAL_PLAN.md`.
 
 ## Почати звідси
@@ -11,7 +11,7 @@
 Phase 1: вертикальний зріз.
 
 ## Зроблено на останньому кроці
-- 1.20: чотири невидимі стіни `LevelBounds` у `scenes/TestLevel.tscn` (±510 м, шар `World`). Перевірено запуском без вікна: гравець не проходить 4 сторони й 4 кути на швидкості 6 і 60 м/с, без стін падає. Кулі об ці стіни теж зникають.
+- WG.1 схвалено, прототип генератора додано в проєкт: сцена `scenes/WorldGenPrototype.tscn` (запуск F6; N наступний seed, G трава, F вільна камера). `TestLevel` і `terrain/` не змінено. Рослини й камені тимчасові, їх будує код `scripts/worldgen/PlaceholderMeshes.cs`.
 
 ## Чекає на мене
 - Схвалити вигляд HUD (1.18) і гвинтівки (1.16, 1.17).
@@ -19,14 +19,12 @@ Phase 1: вертикальний зріз.
 - Помічено: гвинтівка кидає тінь на землю, а тіла в гравця немає.
 
 ## Не закомічено
-- 1.18: `scripts/WeaponHud.cs`, `scripts/CrystalGauge.cs`, `scripts/CrystalGauge.cs.uid`, `docs/reference/hud.png`
-- 1.19: `resources/basic_mana_rifles.tres`, `resources/heavy_mana_rifle.tres`, `resources/quiet_mana_pistol.tres`
-- 1.20: `scenes/TestLevel.tscn`, `docs/TERRAIN.md`
-- `GENERAL_PLAN.md`, `STATUS.md`
+- WG.1: `scripts/worldgen/`, `shaders/`, `scenes/WorldGenPrototype.tscn`
+- `docs/WORLDGEN.md`, `GENERAL_PLAN.md`, `STATUS.md`
 
 ## Наступний крок
-1.21: мінімальні звуки (постріл, влучання, крок і удар монстра). Потрібні аудіофайли від мене.
-Або, якщо я скажу, WG.1: прототип генератора світу (1 регіон, тимчасова копія). План: `docs/WORLDGEN.md`, коду ще немає.
+WG.2: інструмент у редакторі (`WorldGenData`, `ScatterRule`, кнопки, замок регіонів). Код прототипу взяти за основу; спершу короткий план.
+Або 1.21: мінімальні звуки (постріл, влучання, крок і удар монстра). Потрібні аудіофайли від мене.
 
 ## Потім
 1. 1.7 (спільний `.tres`) модулі не блокує. Створювати лише з мого дозволу.
