@@ -6,6 +6,7 @@
 [ext_resource type="PackedScene" uid="uid://l2rnd0p4cg1y" path="res://scenes/Projectile.tscn" id="4_mdl7e"]
 [ext_resource type="Script" uid="uid://cqcnh2a2mkp7m" path="res://scripts/ManaCrystalData.cs" id="5_qu4a1"]
 [ext_resource type="Script" uid="uid://2a0fwbcgks4" path="res://scripts/WeaponHud.cs" id="6_70d11"]
+[ext_resource type="PackedScene" uid="uid://blbespupmg4vx" path="res://assets/models/weapons/heavy_mana_rifle/heavy_mana_rifle.gltf" id="7_rifle"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_5q5h1"]
 radius = 0.4
@@ -35,6 +36,9 @@ script = ExtResource("2_3li8b")
 Data = ExtResource("3_mdl7e")
 ProjectileScene = ExtResource("4_mdl7e")
 CrystalData = SubResource("Resource_0p6ke")
+
+[node name="HeavyManaRifle" parent="Head/WeaponController" unique_id=1734920586 instance=ExtResource("7_rifle")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.17, -0.2, -0.36)
 
 [node name="CanvasLayer" type="CanvasLayer" parent="." unique_id=435340281]
 script = ExtResource("6_70d11")

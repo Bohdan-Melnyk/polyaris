@@ -11,27 +11,27 @@
 Phase 1: вертикальний зріз.
 
 ## Зроблено на останньому кроці
-- 1.15: монстр сам обходить стіни (карта проходів `scenes/TestLevel_navmesh.res`, вузол `NavigationRegion3D` у `TestLevel`, шлях у `Enemy.cs`) і не б'є крізь стіну. Повертається плавно, а не миттєво.
-- Відхилення від плану: `NavigationAgent3D` не використано, `Enemy.tscn` не змінено (причина: `GENERAL_PLAN.md`, 4.1).
-- Після пересування стін чи терену перезапекти карту: `tools/bake_navigation.gd` (команда на початку файлу).
-- Перевірено на тимчасовій копії: 21 сценарій, 1040 випадкових погонь у руїнах і між окремими модулями, край карти, рівень без карти. Не перевірено: гра вручну, кілька монстрів одночасно.
-- Вигляд руїн (1.14) схвалено.
-- Дозвіл змінювати `.tscn` був разовий, лише на 1.15.
+- 1.16: модель `heavy_mana_rifle` за концептом `mana-rifle-common.jpeg`: 3474 трикутники (ліміт 3500), 1.10 м, спільний атлас. `Magazine` і `Muzzle` окремими вузлами.
+- `polyaris_kit.py`: нові необов'язкові параметри (розмір мазка, модель без колізії, окремі частини, точки). Старі сім моделей після цього експортуються без змін.
+- Перевірено на тимчасовій копії в Godot: імпорт, вигляд з камери гравця, лінія прицілу. Кадри: `docs/reference/heavy_mana_rifle.png`, `heavy_mana_rifle_fps.png`.
+- 1.17: модель додано в `scenes/Player.tscn` (`Head/WeaponController/HeavyManaRifle`). Перевірено запуском `TestLevel` у тимчасовій копії: видно з камери, постріл витрачає ману.
+- 1.17: снаряд вилітає з `Muzzle` у точку під прицілом (`WeaponController.GetShotPath`). Впритул до стіни чи ворога постріл іде з камери, щоб не пройти крізь перешкоду. Перевірено 16 випадків у тимчасовій копії. Вигляд гвинтівки ще не схвалено.
+- 1.17: сітка снаряда в `scenes/Projectile.tscn` тепер куля (`Height` = 0.3), біле «яйце» біля дула прибрано.
+- Помічено: приклад заходить під HUD (HUD замінить 1.18); гвинтівка кидає тінь на землю, а тіла в гравця немає.
+- 1.15 гру вручну й кількох монстрів одночасно ще не перевірено.
 
 ## Не закомічено
-- 1.13: `tools/blender/ruin_rubble.py`, `assets/models/modules/ruin_rubble/` (разом із `.import`), `docs/reference/ruin_rubble.png`, `docs/BLENDER_AGENT_RULES.md`
-- 1.14: `scenes/Ruins.tscn`, `scenes/TestLevel.tscn`, `docs/reference/ruins.png`, `docs/reference/ruins_top.png`
-- 1.15: `scripts/Enemy.cs`, `scenes/TestLevel.tscn`, `scenes/TestLevel_navmesh.res`, `tools/bake_navigation.gd` (разом із `.uid`)
+- 1.16: `tools/blender/heavy_mana_rifle.py`, `tools/blender/polyaris_kit.py`, `assets/models/weapons/heavy_mana_rifle/` (разом із `.import`), `docs/reference/heavy_mana_rifle.png`, `docs/reference/heavy_mana_rifle_fps.png`, `docs/BLENDER_AGENT_RULES.md`
+- 1.17: `scenes/Player.tscn`, `scripts/WeaponController.cs`, `scripts/Projectile.cs`, `scenes/Projectile.tscn`
 - `GENERAL_PLAN.md`, `STATUS.md`
 
 ## Наступний крок
-1.16: модель важкої гвинтівки (`mana-rifle-common.jpeg`).
+1.18: новий HUD.
 Або, якщо я скажу, WG.1: прототип генератора світу (1 регіон, тимчасова копія). План: `docs/WORLDGEN.md`, коду ще немає.
 
 ## Потім
-1. 1.17: зброя в руках гравця, точка дула (потрібен дозвіл на `.tscn`).
-2. 1.7 (спільний `.tres`) модулі не блокує. Створювати лише з мого дозволу.
-3. Далі за `GENERAL_PLAN.md`, розділ 5.
+1. 1.7 (спільний `.tres`) модулі не блокує. Створювати лише з мого дозволу.
+2. Далі за `GENERAL_PLAN.md`, розділ 5.
 
 ## Відомі помилки (не виправлено)
 1. **Зброя** не стріляє перші 1.2 с після запуску гри (`GENERAL_PLAN.md`, 1.4, №9).

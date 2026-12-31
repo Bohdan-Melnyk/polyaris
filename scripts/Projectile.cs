@@ -16,6 +16,9 @@ public partial class Projectile : Area3D
     // Set it before AddChild(), because _Ready() reads it.
     public Node3D Shooter;
 
+    // Also readable before AddChild(), so the shooter can check if the projectile fits at its spawn point.
+    public Shape3D HitShape => GetNode<CollisionShape3D>("CollisionShape3D").Shape;
+
     public override void _Ready()
     {
         // Hits are found by the sweep below, so the area's own overlap checks are not needed.
@@ -25,7 +28,7 @@ public partial class Projectile : Area3D
         // Without it a fast projectile jumps over thin or small bodies between two physics ticks.
         _sweep = new ShapeCast3D
         {
-            Shape = GetNode<CollisionShape3D>("CollisionShape3D").Shape,
+            Shape = HitShape,
             CollisionMask = CollisionMask,
             Enabled = false // Updated manually in _PhysicsProcess.
         };

@@ -27,6 +27,7 @@ EMISSION_STRENGTH = 0.8
 # (row, column) in the atlas, see tools/atlas/polyaris_atlas_v2.py.
 STONE, STONE_DARK, TERRACOTTA = (0, 0), (0, 1), (0, 2)
 MANA_VEIN, CRYSTAL, WALNUT = (1, 4), (2, 1), (2, 6)
+BRASS, STEEL, STEEL_LIGHT, LEATHER = (2, 0), (2, 4), (2, 5), (2, 7)
 LIMESTONE, ROCK_GREY, PATH, ROOF_TILE = (4, 0), (4, 1), (4, 2), (4, 6)
 MOSS = (5, 4)
 
@@ -44,7 +45,8 @@ rng = random.Random(1507)
 
 
 class Builder:
-    def __init__(self):
+    def __init__(self, cell_meters=CELL_METERS):
+        self.cell_meters = cell_meters      # smaller for things seen up close: finer brush strokes
         self.bm = bmesh.new()
         self.uv = self.bm.loops.layers.uv.new("UVMap")
         self.color = self.bm.loops.layers.float_color.new("Color")
@@ -72,7 +74,7 @@ class Builder:
         points = [(loop.vert.co.dot(across), loop.vert.co.dot(along)) for loop in face.loops]
         low = [min(p[i] for p in points) for i in (0, 1)]
         size = [max(p[i] for p in points) - low[i] for i in (0, 1)]
-        scale = 1.0 / max(CELL_METERS, *size)
+        scale = 1.0 / max(self.cell_meters, *size)
         shift = [rng.uniform(0, 1.0 - size[i] * scale) for i in (0, 1)]
         mirror = rng.random() < 0.5
         for loop, point in zip(face.loops, points):
@@ -174,22 +176,41 @@ def create_material():
     return material
 
 
-def export_model(name, folder, bm, collision, max_triangles):
-    """Writes <folder>/<file>/<file>.gltf, where file is the name in snake_case."""
+def export_model(name, folder, bm, collision, max_triangles, parts=None, markers=None):
+    """Writes <folder>/<file>/<file>.gltf, where file is the name in snake_case.
+
+    collision may be None. parts {name: (bmesh, origin)} become child meshes that can move on their own,
+    markers {name: position} become empty child nodes. The triangle budget covers the model and its parts.
+    """
     for obj in list(bpy.data.objects):
         bpy.data.objects.remove(obj)
 
     model = create_object(name, bm)
-    model.data.materials.append(create_material())
-    model.data.calc_loop_triangles()
-    triangles = len(model.data.loop_triangles)
+    meshes = [model]
+    for part_name, (part_bm, origin) in (parts or {}).items():
+        bmesh.ops.translate(part_bm, verts=part_bm.verts, vec=-Vector(origin))
+        part = create_object(part_name, part_bm)
+        part.location, part.parent = origin, model
+        meshes.append(part)
+    for marker_name, position in (markers or {}).items():
+        marker = bpy.data.objects.new(marker_name, None)
+        marker.location, marker.parent = position, model
+        bpy.context.collection.objects.link(marker)
+
+    material = create_material()
+    triangles = 0
+    for obj in meshes:
+        obj.data.materials.append(material)
+        obj.data.calc_loop_triangles()
+        triangles += len(obj.data.loop_triangles)
     size = model.dimensions
     print(f"MODEL {name} tris={triangles} size_xyz=({size.x:.2f}, {size.y:.2f}, {size.z:.2f}) m")
     if triangles > max_triangles:
         raise RuntimeError(f"Triangle budget exceeded: {triangles} > {max_triangles}")
 
     # Godot turns a "-colonly" mesh into a static body with a collision shape.
-    create_object(name + "-colonly", collision)
+    if collision is not None:
+        create_object(name + "-colonly", collision)
 
     file_name = "".join("_" + c.lower() if c.isupper() else c for c in name).lstrip("_")
     path = os.path.join(MODELS_DIR, folder, file_name, file_name + ".gltf")
