@@ -1,0 +1,166 @@
+[gd_resource type="Resource" script_class="WorldGenData" format=3 uid="uid://cgsaspbf2oe64"]
+
+[ext_resource type="Script" uid="uid://i17boqmhi7oe" path="res://scripts/worldgen/ScatterRule.cs" id="1_u30kj"]
+[ext_resource type="Script" uid="uid://44o5f2atqi6a" path="res://scripts/worldgen/WorldGenData.cs" id="2_udnin"]
+
+[sub_resource type="Resource" id="Resource_ol41q"]
+script = ExtResource("1_u30kj")
+Name = "cliff-block"
+Spacing = 2.7
+Forest = 0.8
+Meadow = 0.8
+SlopeMin = 46.0
+SlopeMax = 88.0
+ScaleMin = 1.4
+ScaleMax = 3.6
+Sink = 0.45
+AlignToSlope = true
+Radius = 0.9
+
+[sub_resource type="Resource" id="Resource_o6gsx"]
+script = ExtResource("1_u30kj")
+Name = "boulder"
+MeshId = 1
+Forest = 0.05
+Meadow = 0.012
+CliffFoot = 0.45
+SlopeMax = 42.0
+ScaleMin = 0.45
+ScaleMax = 1.7
+Sink = 0.25
+AlignToSlope = true
+Radius = 1.0
+
+[sub_resource type="Resource" id="Resource_e61n2"]
+script = ExtResource("1_u30kj")
+Name = "stones"
+MeshId = 2
+Spacing = 1.8
+Forest = 0.03
+Meadow = 0.012
+CliffFoot = 0.4
+SlopeMax = 45.0
+ScaleMax = 2.0
+AlignToSlope = true
+
+[sub_resource type="Resource" id="Resource_qygf1"]
+script = ExtResource("1_u30kj")
+Name = "oak"
+MeshId = 3
+Kind = 1
+Spacing = 5.2
+Forest = 0.8
+Meadow = 0.012
+SlopeMax = 32.0
+ScaleMax = 1.5
+Radius = 1.5
+
+[sub_resource type="Resource" id="Resource_62e65"]
+script = ExtResource("1_u30kj")
+Name = "pine"
+MeshId = 4
+Kind = 1
+Spacing = 9.0
+Forest = 0.45
+ForestEdge = 0.15
+CliffFoot = 0.12
+SlopeMax = 36.0
+ScaleMax = 1.3
+Radius = 1.4
+
+[sub_resource type="Resource" id="Resource_k30dy"]
+script = ExtResource("1_u30kj")
+Name = "cypress"
+MeshId = 5
+Kind = 1
+ForestEdge = 0.4
+Meadow = 0.25
+SlopeMax = 28.0
+PatchSize = 45.0
+PatchShare = 0.1
+ScaleMin = 0.85
+ScaleMax = 1.35
+Radius = 0.9
+
+[sub_resource type="Resource" id="Resource_8qoty"]
+script = ExtResource("1_u30kj")
+Name = "olive"
+MeshId = 6
+Kind = 1
+Spacing = 6.5
+Meadow = 0.55
+SlopeMax = 24.0
+PatchSize = 34.0
+PatchShare = 0.13
+ScaleMin = 0.85
+ScaleMax = 1.35
+Radius = 1.6
+
+[sub_resource type="Resource" id="Resource_g2elq"]
+script = ExtResource("1_u30kj")
+Name = "bush"
+MeshId = 7
+Kind = 1
+Spacing = 2.8
+Forest = 0.16
+ForestEdge = 0.32
+Meadow = 0.015
+CliffFoot = 0.22
+SlopeMax = 42.0
+ScaleMin = 0.6
+ScaleMax = 1.7
+Sink = 0.05
+Radius = 0.35
+
+[sub_resource type="Resource" id="Resource_p1smx"]
+script = ExtResource("1_u30kj")
+Name = "grass"
+MeshId = 8
+Kind = 2
+Spacing = 1.86
+Forest = 0.5
+Meadow = 0.97
+SlopeMax = 38.0
+ScaleMin = 0.9
+ScaleMax = 1.15
+BaseOnSlope = true
+TintByDryness = true
+
+[sub_resource type="Resource" id="Resource_wjx71"]
+script = ExtResource("1_u30kj")
+Name = "poppies"
+MeshId = 9
+Kind = 2
+Spacing = 1.3
+Meadow = 0.5
+SlopeMax = 28.0
+PatchSize = 18.0
+PatchShare = 0.1
+
+[sub_resource type="Resource" id="Resource_jfxxa"]
+script = ExtResource("1_u30kj")
+Name = "daisies"
+MeshId = 10
+Kind = 2
+Spacing = 1.2
+Meadow = 0.5
+SlopeMax = 28.0
+PatchSize = 15.0
+PatchShare = 0.1
+
+[sub_resource type="Resource" id="Resource_dp1yi"]
+script = ExtResource("1_u30kj")
+Name = "lavender"
+MeshId = 11
+Kind = 2
+Spacing = 0.9
+ForestEdge = 0.2
+Meadow = 0.6
+PatchSize = 14.0
+PatchShare = 0.06
+ScaleMin = 0.9
+ScaleMax = 1.5
+
+[resource]
+script = ExtResource("2_udnin")
+Rules = Array[ExtResource("1_u30kj")]([SubResource("Resource_ol41q"), SubResource("Resource_o6gsx"), SubResource("Resource_e61n2"), SubResource("Resource_qygf1"), SubResource("Resource_62e65"), SubResource("Resource_k30dy"), SubResource("Resource_8qoty"), SubResource("Resource_g2elq"), SubResource("Resource_p1smx"), SubResource("Resource_wjx71"), SubResource("Resource_jfxxa"), SubResource("Resource_dp1yi")])

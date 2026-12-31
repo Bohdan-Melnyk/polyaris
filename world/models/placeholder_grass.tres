@@ -1,0 +1,13 @@
+[gd_resource type="ShaderMaterial" format=3 uid="uid://cytnon6h8gjpg"]
+
+[ext_resource type="Shader" path="res://shaders/foliage.gdshader" id="1_5wcf7"]
+[ext_resource type="Texture2D" path="res://assets/textures/atlas/polyaris_atlas_v2.png" id="2_g7er4"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_5wcf7")
+shader_parameter/atlas = ExtResource("2_g7er4")
+shader_parameter/use_atlas = false
+shader_parameter/gain = 1.0
+shader_parameter/wind = 0.1
+shader_parameter/backlight = 0.45

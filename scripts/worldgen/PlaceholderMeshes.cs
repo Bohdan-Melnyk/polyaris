@@ -14,7 +14,8 @@ public static class PlaceholderMeshes
 	{
 		AlbedoTexture = Atlas, VertexColorUseAsAlbedo = true, Roughness = 1f, MetallicSpecular = 0.15f,
 	};
-	private static readonly Material Leaves = MakeFoliage(true, 1.75f, 0.10f, 0.35f);
+	private const float LeafGain = 1.75f;
+	private static readonly Material Leaves = MakeFoliage(true, LeafGain, 0.10f, 0.35f);
 	private static readonly Material Grass = MakeFoliage(false, 1f, 0.10f, 0.45f);
 
 	private static Material MakeFoliage(bool atlas, float gain, float wind, float backlight)
@@ -44,7 +45,7 @@ public static class PlaceholderMeshes
 		b.Blob(V(-2.0f, 5.1f, -0.7f), V(1.8f, 1.3f, 1.8f), LeafOak, Foliage, 36, 0.85f, lod);
 		b.Blob(V(0.3f, 4.9f, -2.0f), V(1.6f, 1.1f, 1.4f), LeafOak, Foliage, 28, 0.8f, lod);
 		b.Blob(V(-0.5f, 5.0f, 2.0f), V(1.6f, 1.1f, 1.5f), LeafOak, Foliage, 28, 0.8f, lod);
-		return b.Build(Solid, Leaves);
+		return b.Build(Solid, Leaves, lod > 0);
 	}
 
 	public static Mesh Olive(int lod)
@@ -55,7 +56,7 @@ public static class PlaceholderMeshes
 		b.Blob(V(-0.7f, 2.9f, 0.2f), V(1.25f, 0.95f, 1.2f), LeafOlive, LeafOlive, 46, 0.55f, lod, Silver);
 		b.Blob(V(0.9f, 2.8f, -0.3f), V(1.15f, 0.9f, 1.1f), LeafOlive, LeafOlive, 40, 0.55f, lod, Silver);
 		b.Blob(V(0.1f, 3.5f, 0), V(1.1f, 0.8f, 1.1f), LeafOlive, LeafOlive, 34, 0.5f, lod, Silver);
-		return b.Build(Solid, Leaves);
+		return b.Build(Solid, Leaves, lod > 0);
 	}
 
 	public static Mesh Pine(int lod)
@@ -70,7 +71,7 @@ public static class PlaceholderMeshes
 		b.Blob(V(0.3f, 9.4f, 0), V(2.7f, 0.95f, 2.6f), FoliageDark, Foliage, 64, 0.9f, lod);
 		b.Blob(V(2.2f, 8.8f, 0.9f), V(1.7f, 0.65f, 1.6f), FoliageDark, Foliage, 32, 0.75f, lod);
 		b.Blob(V(-1.9f, 8.9f, -0.8f), V(1.8f, 0.7f, 1.7f), FoliageDark, Foliage, 32, 0.75f, lod);
-		return b.Build(Solid, Leaves);
+		return b.Build(Solid, Leaves, lod > 0);
 	}
 
 	public static Mesh Cypress(int lod)
@@ -80,7 +81,7 @@ public static class PlaceholderMeshes
 		b.Blob(V(0, 2.3f, 0), V(0.75f, 1.9f, 0.75f), FoliageDark, FoliageDark, 44, 0.6f, lod);
 		b.Blob(V(0.04f, 4.6f, 0), V(0.68f, 2.1f, 0.68f), FoliageDark, FoliageDark, 44, 0.55f, lod);
 		b.Blob(V(0, 6.9f, 0.03f), V(0.42f, 1.9f, 0.42f), FoliageDark, FoliageDark, 28, 0.45f, lod);
-		return b.Build(Solid, Leaves);
+		return b.Build(Solid, Leaves, lod > 0);
 	}
 
 	public static Mesh Bush(int lod)
@@ -115,13 +116,28 @@ public static class PlaceholderMeshes
 
 	// ---- Grass and flowers ----
 
-	public static Mesh GrassTuft(int lod)
+	/// <summary>Side of a grass patch at scale 1, meters. The Spacing of the grass rule should be the same.</summary>
+	private const float PatchSide = 1.86f;
+
+	/// <summary>
+	/// Nine tufts in one model. One tuft per instance gave 1.8 million instances and about 1 GB of RAM;
+	/// patches draw the same blades with nine times fewer instances.
+	/// </summary>
+	public static Mesh GrassPatch(int lod)
 	{
 		var b = new Builder(97);
-		int blades = lod == 0 ? 18 : 6;
-		for (int i = 0; i < blades; i++)
+		const int Side = 3;
+		const float Step = PatchSide / Side;
+		for (int tuft = 0; tuft < Side * Side; tuft++)
 		{
-			b.Blade(0.46f, b.Range(0.28f, 0.62f), lod == 0 ? 0.017f : 0.05f, new Color(1, 1, 1), lod == 0 ? 2 : 1);
+			var middle = new Vector3((tuft % Side - 1 + b.Range(-0.42f, 0.42f)) * Step, 0, (tuft / Side - 1 + b.Range(-0.42f, 0.42f)) * Step);
+			float size = b.Range(0f, 1f), shade = b.Range(0.82f, 1f);
+			size = Mathf.Lerp(0.75f, 1.45f, size * size);
+			int blades = lod == 0 ? 18 : 6;
+			for (int i = 0; i < blades; i++)
+			{
+				b.Blade(0.46f * size, b.Range(0.28f, 0.62f) * size, (lod == 0 ? 0.017f : 0.05f) * size, new Color(shade, shade, shade), lod == 0 ? 2 : 1, middle);
+			}
 		}
 		return b.Build(Solid, Grass);
 	}
@@ -281,11 +297,11 @@ public static class PlaceholderMeshes
 		}
 
 		/// <summary>A grass blade that bends away from the middle of the tuft. Returns its tip.</summary>
-		public Vector3 Blade(float spread, float height, float width, Color color, int segments)
+		public Vector3 Blade(float spread, float height, float width, Color color, int segments, Vector3 center = default)
 		{
 			float angle = Range(0f, Mathf.Tau), distance = Mathf.Sqrt(Range(0f, 1f)) * spread;
 			var outward = new Vector3(Mathf.Cos(angle), 0, Mathf.Sin(angle));
-			Vector3 root = outward * distance + Vector3.Down * 0.05f;
+			Vector3 root = center + outward * distance + Vector3.Down * 0.05f;
 			Vector3 lean = outward.Rotated(Vector3.Up, Range(-0.9f, 0.9f)) * height * Range(0.15f, 0.5f);
 			Vector3 side = new Vector3(0, 0, 1).Rotated(Vector3.Up, Range(0f, Mathf.Tau)) * width;
 			// Up instead of the real normal: grass takes the same light as the ground, so it does not flicker.
@@ -324,12 +340,27 @@ public static class PlaceholderMeshes
 			}
 		}
 
-		public ArrayMesh Build(Material solid, Material leaves)
+		/// <param name="oneSurface">Every surface is a separate draw call, so far trees paint the trunk with the leaf material too.</param>
+		public ArrayMesh Build(Material solid, Material leaves, bool oneSurface = false)
 		{
 			var mesh = new ArrayMesh();
+			if (oneSurface) MoveSolidToLeaves();
 			AddSurface(mesh, _solid, solid);
 			AddSurface(mesh, _leaves, leaves);
 			return mesh;
+		}
+
+		private void MoveSolidToLeaves()
+		{
+			int start = _leaves.Points.Count;
+			for (int i = 0; i < _solid.Points.Count; i++)
+			{
+				// The leaf material multiplies colors by its gain. Alpha 0: the trunk does not sway.
+				Color color = _solid.Colors[i];
+				_leaves.Add(_solid.Points[i], _solid.Normals[i], _solid.Uvs[i], new Color(color.R / LeafGain, color.G / LeafGain, color.B / LeafGain, 0f));
+			}
+			foreach (int index in _solid.Indices) _leaves.Indices.Add(start + index);
+			_solid.Indices.Clear();
 		}
 
 		private static void AddSurface(ArrayMesh mesh, Surface surface, Material material)

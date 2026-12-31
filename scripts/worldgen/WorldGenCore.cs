@@ -3,38 +3,54 @@ using System.Collections.Generic;
 using Godot;
 
 /// <summary>
-/// Heights, zones and positions of one square area. Knows nothing about the scene tree, the editor or Terrain3D.
-/// Every step has its own seed derived from the main one, so changing one step does not move the others.
+/// Heights, zones and positions of a square world. Knows nothing about the scene tree, the editor or Terrain3D.
+/// Coordinates start at the corner: 0..Size. Every step has its own seed derived from the main one,
+/// so changing one step does not move the others.
 /// </summary>
 public sealed class WorldGenCore
 {
-	public const int Size = 256;
+	private const int BlockerCell = 8;      // meters
+	// Rounded numbers repeat, so the saved regions compress several times better. The eye does not see these steps.
+	private const float HeightStep = 1f / 512f, PlaceStep = 1f / 32f, ColorStep = 1f / 64f;
+	private const int YawSteps = 24, SizeSteps = 8;
 
-	public readonly float[] Height = new float[Size * Size];
-	public readonly float[] Slope = new float[Size * Size];      // degrees
-	public readonly float[] Forest = new float[Size * Size];     // 0..1
-	public readonly float[] Edge = new float[Size * Size];       // 0..1, highest at the forest border
-	public readonly float[] CliffFoot = new float[Size * Size];  // 0..1, near steep ground
-	public readonly float[] Dry = new float[Size * Size];        // 0..1, straw-colored patches
+	public readonly int Size;
+	public readonly float[] Height;
+	public readonly float[] Slope;      // degrees
+	public readonly float[] Forest;     // 0..1
+	public readonly float[] Edge;       // 0..1, highest at the forest border
+	public readonly float[] CliffFoot;  // 0..1, near steep ground
+	public readonly float[] Dry;        // 0..1, straw-colored patches
 
-	public float CliffHeight = 19f;
-	public float HillHeight = 11f;
-	public float ForestShare = 0.42f;
-	public int ErosionDrops = 45000;
+	private readonly WorldGenData _data;
+	private readonly int _blockerCells;
+	private readonly List<Vector3>[] _blockers;     // x, z, radius
 
-	private readonly int _seed;
-	private readonly List<Vector3>[] _blockers = new List<Vector3>[32 * 32];     // x, z, radius; 8 m cells
-
-	public WorldGenCore(int seed)
+	public WorldGenCore(WorldGenData data)
 	{
-		_seed = seed;
+		_data = data;
+		Size = data.RegionsPerSide * WorldGenData.RegionSize;
+		Height = new float[Size * Size];
+		Slope = new float[Size * Size];
+		Forest = new float[Size * Size];
+		Edge = new float[Size * Size];
+		CliffFoot = new float[Size * Size];
+		Dry = new float[Size * Size];
+		_blockerCells = Size / BlockerCell;
+		_blockers = new List<Vector3>[_blockerCells * _blockerCells];
 		for (int i = 0; i < _blockers.Length; i++) _blockers[i] = new List<Vector3>();
 	}
 
-	public void Generate()
+	public void GenerateRelief()
 	{
 		BuildRelief();
 		Erode();
+		for (int i = 0; i < Height.Length; i++) Height[i] = Round(Height[i], HeightStep);
+	}
+
+	/// <summary>Needs the heights: generated or read back from the terrain.</summary>
+	public void GenerateZones()
+	{
 		ComputeSlope();
 		BuildZones();
 	}
@@ -43,7 +59,7 @@ public sealed class WorldGenCore
 
 	private void BuildRelief()
 	{
-		var hills = MakeNoise("hills", 170f, 4);
+		var hills = MakeNoise("hills", _data.HillSize, 4);
 		var warp = MakeNoise("cliff-warp", 95f, 3);
 		var width = MakeNoise("cliff-width", 80f, 1);
 		var detail = MakeNoise("cliff-detail", 14f, 2);
@@ -56,7 +72,7 @@ public sealed class WorldGenCore
 		for (int z = 0; z < Size; z++)
 		for (int x = 0; x < Size; x++)
 		{
-			float ground = hills.GetNoise2D(x, z) * HillHeight;
+			float ground = hills.GetNoise2D(x, z) * _data.HillHeight;
 			// A step in the ground: a sheer cliff where it is narrow, a walkable ramp where it is wide.
 			float distance = (new Vector2(x, z) - center).Dot(direction) - 42f + warp.GetNoise2D(x, z) * 48f;
 			float half = Mathf.Lerp(5f, 40f, Mathf.SmoothStep(-0.05f, 0.45f, width.GetNoise2D(x, z)));
@@ -67,7 +83,7 @@ public sealed class WorldGenCore
 			float layers = step * 4f + ledges.GetNoise2D(x, z) * 0.7f;
 			float ledge = (Mathf.Floor(layers) + Mathf.SmoothStep(0.45f, 1f, layers - Mathf.Floor(layers)) - ledges.GetNoise2D(x, z) * 0.7f) / 4f;
 			step = Mathf.Lerp(step, ledge, Mathf.Clamp(sheer * 1.4f, 0f, 0.85f));
-			Height[z * Size + x] = 12f + ground + step * CliffHeight + rough;
+			Height[z * Size + x] = _data.BaseHeight + ground + step * _data.CliffHeight + rough;
 		}
 	}
 
@@ -79,7 +95,8 @@ public sealed class WorldGenCore
 		const float ErodeSpeed = 0.22f, DepositSpeed = 0.3f, Evaporation = 0.02f, Gravity = 4f;
 		var random = new Random(Derive("erosion"));
 
-		for (int drop = 0; drop < ErosionDrops; drop++)
+		int drops = _data.ErosionDropsPerRegion * _data.RegionsPerSide * _data.RegionsPerSide;
+		for (int drop = 0; drop < drops; drop++)
 		{
 			float x = (float)random.NextDouble() * (Size - 3) + 1f;
 			float z = (float)random.NextDouble() * (Size - 3) + 1f;
@@ -153,9 +170,9 @@ public sealed class WorldGenCore
 
 	private void BuildZones()
 	{
-		var forest = MakeNoise("forest", 90f, 3);
+		var forest = MakeNoise("forest", _data.ForestSize, 3);
 		var dry = MakeNoise("dry", 38f, 3);
-		float forestLimit = Threshold(forest, ForestShare);
+		float forestLimit = Threshold(forest, _data.ForestShare);
 
 		var steep = new float[Size * Size];
 		for (int i = 0; i < steep.Length; i++) steep[i] = Mathf.SmoothStep(36f, 48f, Slope[i]);
@@ -175,21 +192,23 @@ public sealed class WorldGenCore
 
 	// ---- Scatter ----
 
-	public void Scatter(ScatterRule rule, float density, List<Transform3D> transforms, List<Color> colors)
+	public void Scatter(ScatterRule rule, List<Transform3D> transforms, List<Color> colors)
 	{
 		uint seed = (uint)Derive("scatter-" + rule.Name);
 		FastNoiseLite patches = rule.PatchSize > 0 ? MakeNoise("patch-" + rule.Name, rule.PatchSize, 2) : null;
 		float patchLimit = patches is null ? 0f : Threshold(patches, rule.PatchShare);
 		int cells = (int)(Size / rule.Spacing);
+		float density = _data.DensityOf(rule.Kind);
 
 		for (int cz = 0; cz < cells; cz++)
 		for (int cx = 0; cx < cells; cx++)
 		{
 			// Own numbers per cell, so one skipped point does not shift all the next ones.
 			uint state = Hash(seed, (uint)cx, (uint)cz);
-			float x = (cx + 0.08f + Next(ref state) * 0.84f) * rule.Spacing;
-			float z = (cz + 0.08f + Next(ref state) * 0.84f) * rule.Spacing;
-			float chance = Next(ref state), size = Next(ref state), yaw = Next(ref state), shade = Next(ref state);
+			float x = Round((cx + 0.08f + Next(ref state) * 0.84f) * rule.Spacing, PlaceStep);
+			float z = Round((cz + 0.08f + Next(ref state) * 0.84f) * rule.Spacing, PlaceStep);
+			float chance = Next(ref state), size = Round(Next(ref state), 1f / SizeSteps);
+			float yaw = Round(Next(ref state), 1f / YawSteps), shade = Next(ref state);
 			if (x < 1 || z < 1 || x > Size - 2 || z > Size - 2) continue;
 
 			int i = (int)z * Size + (int)x;
@@ -211,12 +230,20 @@ public sealed class WorldGenCore
 				Vector3 axis = Vector3.Up.Cross(normal);
 				if (axis.Length() > 0.01f) basis = new Basis(axis.Normalized(), Vector3.Up.AngleTo(normal) * 0.8f) * basis;
 			}
-			transforms.Add(new Transform3D(basis.Scaled(Vector3.One * scale), new Vector3(x, SampleHeight(x, z) - rule.Sink * scale, z)));
+			else if (rule.BaseOnSlope)
+			{
+				// A shear, not a turn: the ground height is added to every point of the model.
+				Vector3 normal = SampleNormal(x, z);
+				float alongX = Round(-normal.X / normal.Y, PlaceStep), alongZ = Round(-normal.Z / normal.Y, PlaceStep);
+				basis = new Basis(new Vector3(1, alongX, 0), Vector3.Up, new Vector3(0, alongZ, 1)) * basis;
+			}
+			transforms.Add(new Transform3D(basis.Scaled(Vector3.One * scale), new Vector3(x, Round(SampleHeight(x, z) - rule.Sink * scale, PlaceStep), z)));
 
 			float light = 0.82f + shade * 0.18f;
-			colors.Add(rule.TintByDryness
+			Color color = rule.TintByDryness
 				? GrassColor(Mathf.Clamp(Dry[i] + (shade - 0.5f) * 0.35f, 0f, 1f), Forest[i]) * light
-				: new Color(light, light, light));
+				: new Color(light, light, light);
+			colors.Add(new Color(Round(color.R, ColorStep), Round(color.G, ColorStep), Round(color.B, ColorStep)));
 		}
 	}
 
@@ -228,11 +255,11 @@ public sealed class WorldGenCore
 
 	private bool IsBlocked(float x, float z, float radius)
 	{
-		int bx = (int)x / 8, bz = (int)z / 8;
-		for (int cz = Math.Max(bz - 1, 0); cz <= Math.Min(bz + 1, 31); cz++)
-		for (int cx = Math.Max(bx - 1, 0); cx <= Math.Min(bx + 1, 31); cx++)
+		int bx = (int)x / BlockerCell, bz = (int)z / BlockerCell;
+		for (int cz = Math.Max(bz - 1, 0); cz <= Math.Min(bz + 1, _blockerCells - 1); cz++)
+		for (int cx = Math.Max(bx - 1, 0); cx <= Math.Min(bx + 1, _blockerCells - 1); cx++)
 		{
-			foreach (Vector3 other in _blockers[cz * 32 + cx])
+			foreach (Vector3 other in _blockers[cz * _blockerCells + cx])
 			{
 				float dx = other.X - x, dz = other.Y - z, reach = other.Z + radius;
 				if (dx * dx + dz * dz < reach * reach) return true;
@@ -241,7 +268,8 @@ public sealed class WorldGenCore
 		return false;
 	}
 
-	private void Block(float x, float z, float radius) => _blockers[(int)z / 8 * 32 + (int)x / 8].Add(new Vector3(x, z, radius));
+	private void Block(float x, float z, float radius) =>
+		_blockers[(int)z / BlockerCell * _blockerCells + (int)x / BlockerCell].Add(new Vector3(x, z, radius));
 
 	// ---- Sampling ----
 
@@ -262,11 +290,13 @@ public sealed class WorldGenCore
 
 	// ---- Helpers ----
 
+	private static float Round(float value, float step) => Mathf.Round(value / step) * step;
+
 	private int Derive(string step)
 	{
 		uint hash = 2166136261;     // FNV-1a: string.GetHashCode() changes with every launch
 		foreach (char c in step) hash = (hash ^ c) * 16777619;
-		return (int)(Hash(hash, (uint)_seed, 0x9E3779B9) & 0x7FFFFFFF);
+		return (int)(Hash(hash, (uint)_data.Seed, 0x9E3779B9) & 0x7FFFFFFF);
 	}
 
 	private static uint Hash(uint a, uint b, uint c)
@@ -296,15 +326,17 @@ public sealed class WorldGenCore
 	};
 
 	/// <summary>Noise level above which exactly the given share of the area lies, whatever the seed.</summary>
-	private static float Threshold(FastNoiseLite noise, float share)
+	private float Threshold(FastNoiseLite noise, float share)
 	{
-		var values = new float[64 * 64];
-		for (int i = 0; i < values.Length; i++) values[i] = noise.GetNoise2D(i % 64 * 4, i / 64 * 4);
+		const int Side = 128;
+		float step = Size / (float)Side;
+		var values = new float[Side * Side];
+		for (int i = 0; i < values.Length; i++) values[i] = noise.GetNoise2D(i % Side * step, i / Side * step);
 		Array.Sort(values);
 		return values[Math.Clamp((int)((1f - share) * values.Length), 0, values.Length - 1)];
 	}
 
-	private static void Blur(float[] map, int radius)
+	private void Blur(float[] map, int radius)
 	{
 		var buffer = new float[map.Length];
 		for (int pass = 0; pass < 2; pass++)
