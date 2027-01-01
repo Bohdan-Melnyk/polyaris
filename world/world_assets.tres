@@ -3,7 +3,7 @@
 [ext_resource type="PackedScene" uid="uid://canqnhianvedm" path="res://world/models/cliff-block.scn" id="1_dujst"]
 [ext_resource type="PackedScene" uid="uid://du6e0pfieglid" path="res://world/models/boulder.scn" id="2_xktuo"]
 [ext_resource type="PackedScene" uid="uid://by1yaennrw4xk" path="res://world/models/stones.scn" id="3_htgha"]
-[ext_resource type="PackedScene" uid="uid://65exa1uyam03" path="res://world/models/oak.scn" id="4_5xpal"]
+[ext_resource type="PackedScene" uid="uid://bwde8v6l45325" path="res://assets/models/plants/oak/oak.gltf" id="4_5xpal"]
 [ext_resource type="PackedScene" uid="uid://c4lccigrp4p4q" path="res://world/models/pine.scn" id="5_1gj2v"]
 [ext_resource type="PackedScene" uid="uid://5g872mhbfhfu" path="res://world/models/cypress.scn" id="6_k8nql"]
 [ext_resource type="PackedScene" uid="uid://glbj7xdai055" path="res://world/models/olive.scn" id="7_2v2pu"]
