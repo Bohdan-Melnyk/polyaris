@@ -5,3 +5,6 @@
 # Temporary copies of GDExtension libraries made by the editor (Terrain3D)
 ~*.dll
 ~*.TMP
+
+# Toussaint reference images (kept local)
+concepts-art/toussaint/

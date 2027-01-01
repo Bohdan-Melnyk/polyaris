@@ -11,10 +11,11 @@
 Phase 1: вертикальний зріз.
 
 ## Зроблено на останньому кроці
-- Кущ (WG.3.5): модель готова й під'єднана в `world/world_assets.tres`. 380 / 130 / 50 трикутників, FPS 527–529 проти 525–526 із заглушкою, перевірка світу `ok`. Обидва дозволені експорти використано. Цифри: `docs/WORLDGEN.md`.
+- Квітучий кущ, рожевий (WG.3.6): модель, запис `flowering-bush` (`MeshId` 12) у `world/world_assets.tres` і правило в `world/world_gen_data.tres`. 380 / 130 / 50 трикутників, 1043 кущі, FPS 516–517 проти 519–521, перевірка світу `ok` (усе на тимчасовій копії). Обидва дозволені експорти використано. Цифри: `docs/WORLDGEN.md`.
 
 ## Чекає на мене
-- Схвалити вигляд оливи й куща: `scenes/World.tscn`, F6.
+- **Посадити квітучі кущі:** `scenes/World.tscn` → вузол `WorldGenTool` → `Plants only` → `Ctrl+S`. Доти їх у світі немає.
+- Схвалити вигляд оливи, куща й квітучого куща: `scenes/World.tscn`, F6.
 - Вирішити, чи робити WG.7 (світло й небо).
 - Подивитись світ 1x1 км (`scenes/World.tscn`, F6) і схвалити seed та рельєф. Ліси й галявини згори однаково дрібні; розмір лісів змінює `ForestSize`.
 - Запустити світ на слабкому ПК (8 ГБ RAM, 2 ГБ відео) і записати FPS. Підтвердити ціль 60 FPS на 1080p.
@@ -22,11 +23,12 @@ Phase 1: вертикальний зріз.
 - Пограти вручну: 1.15 (обхід стін, також кількома монстрами одночасно) і 1.17.
 
 ## Не закомічено
-- `assets/models/plants/bush/`, `tools/blender/bush.py`, `world/world_assets.tres`
-- `docs/WORLDGEN.md`, `docs/BUGS.md`, `GENERAL_PLAN.md`, `STATUS.md`
+- `assets/models/plants/floweringbush/`, `tools/blender/flowering_bush.py`
+- `world/world_assets.tres`, `world/world_gen_data.tres`, після `Plants only` ще `world/data/` (близько 16 МБ)
+- `docs/WORLDGEN.md`, `GENERAL_PLAN.md`, `STATUS.md`
 
 ## Наступний крок
-WG.3.6, квітучий кущ (рожевий або білий). Це нова модель і нове правило `ScatterRule`, тому спершу план і дозвіл змінити `world/world_gen_data.tres`; за основу взяти `tools/blender/bush.py`. Черга: `GENERAL_PLAN.md`, розділ 5, "Черга WG.3". Для моделей WG.3 агенту дозволено змінювати `scene_file` у `world/world_assets.tres` (01.01.2027).
+WG.3.7, скеля (`MeshId` 0), разом із B-04: нова модель і глибша посадка в схил. Посадка змінює правило `cliff-block` у `world/world_gen_data.tres`, тому спершу план і дозвіл. Черга: `GENERAL_PLAN.md`, розділ 5, "Черга WG.3". Для моделей WG.3 агенту дозволено змінювати `scene_file` у `world/world_assets.tres` (01.01.2027).
 Або 1.21: мінімальні звуки (постріл, влучання, крок і удар монстра). Потрібні аудіофайли від мене.
 
 ## Потім

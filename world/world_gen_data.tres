@@ -161,6 +161,23 @@ PatchShare = 0.06
 ScaleMin = 0.9
 ScaleMax = 1.5
 
+[sub_resource type="Resource" id="Resource_fbush"]
+script = ExtResource("1_u30kj")
+Name = "flowering-bush"
+MeshId = 12
+Kind = 1
+Spacing = 4.0
+ForestEdge = 0.3
+Meadow = 0.1
+CliffFoot = 0.08
+SlopeMax = 35.0
+PatchSize = 26.0
+PatchShare = 0.16
+ScaleMin = 0.8
+ScaleMax = 1.35
+Sink = 0.05
+Radius = 0.5
+
 [resource]
 script = ExtResource("2_udnin")
-Rules = Array[ExtResource("1_u30kj")]([SubResource("Resource_ol41q"), SubResource("Resource_o6gsx"), SubResource("Resource_e61n2"), SubResource("Resource_qygf1"), SubResource("Resource_62e65"), SubResource("Resource_k30dy"), SubResource("Resource_8qoty"), SubResource("Resource_g2elq"), SubResource("Resource_p1smx"), SubResource("Resource_wjx71"), SubResource("Resource_jfxxa"), SubResource("Resource_dp1yi")])
+Rules = Array[ExtResource("1_u30kj")]([SubResource("Resource_ol41q"), SubResource("Resource_o6gsx"), SubResource("Resource_e61n2"), SubResource("Resource_qygf1"), SubResource("Resource_62e65"), SubResource("Resource_k30dy"), SubResource("Resource_8qoty"), SubResource("Resource_g2elq"), SubResource("Resource_p1smx"), SubResource("Resource_wjx71"), SubResource("Resource_jfxxa"), SubResource("Resource_dp1yi"), SubResource("Resource_fbush")])

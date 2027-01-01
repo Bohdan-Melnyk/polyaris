@@ -20,6 +20,7 @@
 [ext_resource type="Texture2D" uid="uid://1pjtv1jc3gk1" path="res://assets/textures/terrain/dry_grass_nrm_rgh.png" id="18_anoa0"]
 [ext_resource type="Texture2D" uid="uid://ova4cpb755e2" path="res://assets/textures/terrain/dirt_alb_ht.png" id="19_aqqcv"]
 [ext_resource type="Texture2D" uid="uid://b72x6d5inodtn" path="res://assets/textures/terrain/dirt_nrm_rgh.png" id="20_2ddhn"]
+[ext_resource type="PackedScene" uid="uid://dtnxqx8swk8ov" path="res://assets/models/plants/floweringbush/floweringbush.gltf" id="21_fbush"]
 
 [sub_resource type="Terrain3DMeshAsset" id="Terrain3DMeshAsset_a6wui"]
 name = "cliff-block"
@@ -159,6 +160,18 @@ last_shadow_lod = 1
 lod0_range = 22.0
 lod1_range = 70.0
 
+[sub_resource type="Terrain3DMeshAsset" id="Terrain3DMeshAsset_fbush"]
+name = "flowering-bush"
+id = 12
+scene_file = ExtResource("21_fbush")
+density = 2.0
+last_lod = 2
+last_shadow_lod = 2
+shadow_impostor = 2
+lod0_range = 30.0
+lod1_range = 80.0
+lod2_range = 220.0
+
 [sub_resource type="Terrain3DTextureAsset" id="Terrain3DTextureAsset_pb0ex"]
 name = "Rock"
 albedo_color = Color(1.45, 1.45, 1.5, 1)
@@ -192,5 +205,5 @@ uv_scale = 0.12
 detiling_rotation = 0.15
 
 [resource]
-mesh_list = Array[Terrain3DMeshAsset]([SubResource("Terrain3DMeshAsset_a6wui"), SubResource("Terrain3DMeshAsset_57jfs"), SubResource("Terrain3DMeshAsset_8nfb8"), SubResource("Terrain3DMeshAsset_ouuwu"), SubResource("Terrain3DMeshAsset_a4ekc"), SubResource("Terrain3DMeshAsset_w560p"), SubResource("Terrain3DMeshAsset_2bmh1"), SubResource("Terrain3DMeshAsset_gp35b"), SubResource("Terrain3DMeshAsset_021py"), SubResource("Terrain3DMeshAsset_vn6nj"), SubResource("Terrain3DMeshAsset_gns62"), SubResource("Terrain3DMeshAsset_02vnb")])
+mesh_list = Array[Terrain3DMeshAsset]([SubResource("Terrain3DMeshAsset_a6wui"), SubResource("Terrain3DMeshAsset_57jfs"), SubResource("Terrain3DMeshAsset_8nfb8"), SubResource("Terrain3DMeshAsset_ouuwu"), SubResource("Terrain3DMeshAsset_a4ekc"), SubResource("Terrain3DMeshAsset_w560p"), SubResource("Terrain3DMeshAsset_2bmh1"), SubResource("Terrain3DMeshAsset_gp35b"), SubResource("Terrain3DMeshAsset_021py"), SubResource("Terrain3DMeshAsset_vn6nj"), SubResource("Terrain3DMeshAsset_gns62"), SubResource("Terrain3DMeshAsset_02vnb"), SubResource("Terrain3DMeshAsset_fbush")])
 texture_list = Array[Terrain3DTextureAsset]([SubResource("Terrain3DTextureAsset_pb0ex"), SubResource("Terrain3DTextureAsset_bqoth"), SubResource("Terrain3DTextureAsset_58ksc"), SubResource("Terrain3DTextureAsset_ivbii")])
