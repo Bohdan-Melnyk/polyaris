@@ -7,7 +7,7 @@
 [ext_resource type="PackedScene" uid="uid://bbw4etprmbuq2" path="res://assets/models/plants/pine/pine.gltf" id="5_1gj2v"]
 [ext_resource type="PackedScene" uid="uid://d005hqkiviepd" path="res://assets/models/plants/cypress/cypress.gltf" id="6_k8nql"]
 [ext_resource type="PackedScene" uid="uid://dvutkbnlhtjfy" path="res://assets/models/plants/olive/olive.gltf" id="7_2v2pu"]
-[ext_resource type="PackedScene" uid="uid://dkg4lijq5d8bc" path="res://world/models/bush.scn" id="8_buvv7"]
+[ext_resource type="PackedScene" uid="uid://b2tsdf6c8lmrd" path="res://assets/models/plants/bush/bush.gltf" id="8_buvv7"]
 [ext_resource type="PackedScene" uid="uid://dml3o8juwojpf" path="res://world/models/grass.scn" id="9_pfh0l"]
 [ext_resource type="PackedScene" uid="uid://cpkmfrsr67uor" path="res://world/models/poppies.scn" id="10_h2vyo"]
 [ext_resource type="PackedScene" uid="uid://casw3gqgv2cmn" path="res://world/models/daisies.scn" id="11_k8001"]
