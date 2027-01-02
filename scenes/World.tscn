@@ -5,6 +5,8 @@
 [ext_resource type="PackedScene" uid="uid://cbc0had13o1vn" path="res://scenes/Player.tscn" id="3_player"]
 [ext_resource type="Terrain3DMaterial" uid="uid://bf061abxejgd0" path="res://world/world_material.tres" id="4_tmat"]
 [ext_resource type="Terrain3DAssets" uid="uid://bb2ybqg5vh6bx" path="res://world/world_assets.tres" id="5_tass"]
+[ext_resource type="Script" uid="uid://bsh32jyj02b72" path="res://scripts/GraphicsSettings.cs" id="6_gfx"]
+[ext_resource type="Resource" path="res://resources/graphics_low.tres" id="7_low"]
 
 [sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_sky"]
 sky_top_color = Color(0.3, 0.47, 0.72, 1)
@@ -39,6 +41,11 @@ script = ExtResource("1_tool")
 Data = ExtResource("2_data")
 Terrain = NodePath("../Terrain3D")
 Spawn = NodePath("../Player")
+
+[node name="GraphicsSettings" type="Node" parent="." node_paths=PackedStringArray("Terrain")]
+script = ExtResource("6_gfx")
+Terrain = NodePath("../Terrain3D")
+Low = ExtResource("7_low")
 
 [node name="Terrain3D" type="Terrain3D" parent="." unique_id=310913834]
 data_directory = "res://world/data"

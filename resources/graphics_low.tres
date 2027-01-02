@@ -1,0 +1,8 @@
+[gd_resource type="Resource" script_class="GraphicsProfile" format=3]
+
+[ext_resource type="Script" uid="uid://5e52boq1aqi0" path="res://scripts/GraphicsProfile.cs" id="1_prof"]
+
+[resource]
+script = ExtResource("1_prof")
+RenderScale = 0.67
+SkipNearLods = 1

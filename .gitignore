@@ -8,3 +8,6 @@
 
 # Toussaint reference images (kept local)
 concepts-art/toussaint/
+
+# Graphics level of this PC (docs/WORLDGEN.md)
+/override.cfg

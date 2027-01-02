@@ -1,6 +1,6 @@
 # STATUS: де я зупинився
 
-Оновлено 01.01.2027, гілка `world-generation-w1`.
+Оновлено 02.01.2027, гілка `world-generation-w1`.
 Загальний план і статуси всіх задач: `GENERAL_PLAN.md`.
 
 ## Почати звідси
@@ -11,21 +11,22 @@
 Phase 1: вертикальний зріз.
 
 ## Зроблено на останньому кроці
-- Квітучий кущ, рожевий (WG.3.6): модель, запис `flowering-bush` (`MeshId` 12) у `world/world_assets.tres` і правило в `world/world_gen_data.tres`. 380 / 130 / 50 трикутників, 1043 кущі, FPS 516–517 проти 519–521, перевірка світу `ok` (усе на тимчасовій копії). Обидва дозволені експорти використано. Цифри: `docs/WORLDGEN.md`.
+- WG.2b: рівні графіки Low і Normal в одному проєкті. На ПК з Radeon гра дає 30–39 FPS (ціль 30). Як користуватись: `docs/WORLDGEN.md`, "Рівні графіки".
 
 ## Чекає на мене
-- **Посадити квітучі кущі:** `scenes/World.tscn` → вузол `WorldGenTool` → `Plants only` → `Ctrl+S`. Доти їх у світі немає.
-- Схвалити вигляд оливи, куща й квітучого куща: `scenes/World.tscn`, F6.
+- **ПК з Radeon:** редактор відкривати через `tools/editor_low.cmd`, інші програми закрити. Натиснути Build.
+- **ПК з RTX 5060 Ti:** нічого не вмикати; перевірити, що світ і FPS лишились як були.
+- Схвалити вигляд Low (F6 на ПК з Radeon).
+- **Посадити квітучі кущі** (краще на ПК з RTX): `scenes/World.tscn` → `WorldGenTool` → `Plants only` → `Ctrl+S`. Доти їх у світі немає.
+- Схвалити вигляд оливи, куща й квітучого куща.
 - Вирішити, чи робити WG.7 (світло й небо).
-- Подивитись світ 1x1 км (`scenes/World.tscn`, F6) і схвалити seed та рельєф. Ліси й галявини згори однаково дрібні; розмір лісів змінює `ForestSize`.
-- Запустити світ на слабкому ПК (8 ГБ RAM, 2 ГБ відео) і записати FPS. Підтвердити ціль 60 FPS на 1080p.
+- Схвалити seed і рельєф світу 1x1 км. Ліси й галявини згори однаково дрібні; розмір лісів змінює `ForestSize`.
 - Схвалити вигляд HUD (1.18) і гвинтівки (1.16, 1.17).
 - Пограти вручну: 1.15 (обхід стін, також кількома монстрами одночасно) і 1.17.
 
 ## Не закомічено
-- `assets/models/plants/floweringbush/`, `tools/blender/flowering_bush.py`
-- `world/world_assets.tres`, `world/world_gen_data.tres`, після `Plants only` ще `world/data/` (близько 16 МБ)
-- `docs/WORLDGEN.md`, `GENERAL_PLAN.md`, `STATUS.md`
+- `scripts/Graphics*`, `resources/graphics_low.tres`, `scenes/World.tscn`, `tools/editor_low.cmd`, `.gitignore`, документи
+- Після `Plants only` ще буде `world/data/` (близько 16 МБ)
 
 ## Наступний крок
 WG.3.7, скеля (`MeshId` 0), разом із B-04: нова модель і глибша посадка в схил. Посадка змінює правило `cliff-block` у `world/world_gen_data.tres`, тому спершу план і дозвіл. Черга: `GENERAL_PLAN.md`, розділ 5, "Черга WG.3". Для моделей WG.3 агенту дозволено змінювати `scene_file` у `world/world_assets.tres` (01.01.2027).
