@@ -168,8 +168,7 @@ func _bench() -> void:
 		RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_VIDEO_MEM_USED) >> 20, OS.get_static_memory_usage() >> 20])
 	print("BENCH set | avg FPS | 1% low FPS | GPU ms | CPU render ms | draw calls | M triangles")
 	for plants: bool in [false, true]:
-		for id: int in _terrain.assets.get_mesh_count():
-			_terrain.assets.get_mesh_asset(id).enabled = plants
+		_level.get_node("PlantStreamer").visible = plants
 		_tour(0.0)
 		for i in 120:
 			await process_frame

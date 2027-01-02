@@ -7,6 +7,7 @@
 [ext_resource type="Terrain3DAssets" uid="uid://bb2ybqg5vh6bx" path="res://world/world_assets.tres" id="5_tass"]
 [ext_resource type="Script" uid="uid://bsh32jyj02b72" path="res://scripts/GraphicsSettings.cs" id="6_gfx"]
 [ext_resource type="Resource" path="res://resources/graphics_low.tres" id="7_low"]
+[ext_resource type="Script" uid="uid://ds27sl5x8qntj" path="res://scripts/PlantStreamer.cs" id="8_plants"]
 
 [sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_sky"]
 sky_top_color = Color(0.3, 0.47, 0.72, 1)
@@ -46,6 +47,10 @@ Spawn = NodePath("../Player")
 script = ExtResource("6_gfx")
 Terrain = NodePath("../Terrain3D")
 Low = ExtResource("7_low")
+
+[node name="PlantStreamer" type="Node3D" parent="." node_paths=PackedStringArray("Terrain")]
+script = ExtResource("8_plants")
+Terrain = NodePath("../Terrain3D")
 
 [node name="Terrain3D" type="Terrain3D" parent="." unique_id=310913834]
 data_directory = "res://world/data"
